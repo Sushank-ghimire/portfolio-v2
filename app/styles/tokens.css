@@ -1,0 +1,51 @@
+:root {
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+
+  --muted: #94a3b8;
+  --muted-foreground: #64748b;
+
+  --accent: #5eead4;
+  --accent-strong: #2dd4bf;
+
+  --surface: #111c2e;
+  --border: rgba(148, 163, 184, 0.12);
+
+  --surface-hover: #1e293b;
+  --border-hover: rgba(226, 232, 240, 0.3);
+
+  --muted-dark: #64748b;
+
+  --accent-soft: rgba(45, 212, 191, 0.1);
+  --grid-major: rgba(148, 163, 184, 0.05);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-dark: var(--muted-dark);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+}
+
+/* Developer mode only: terminal and desktop additions */
+[data-mode="developer"] {
+  --grid-major: rgba(94, 234, 212, 0.07);
+  --scanline: rgba(94, 234, 212, 0.025);
+  --terminal-prompt: #5eead4;
+  --terminal-output: #cbd5e1;
+  --terminal-inset: #0b1322;
+  --terminal-warn: #fbbf24;
+  --terminal-error: #f87171;
+}
