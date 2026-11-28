@@ -1,0 +1,178 @@
+/* Grid */
+.desktop-grid-major {
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+}
+
+/* Scanlines (developer mode only) */
+.desktop-scanlines {
+  display: none;
+}
+
+[data-mode="developer"] .desktop-scanlines {
+  display: block;
+  background: repeating-linear-gradient(
+    0deg,
+    var(--scanline) 0,
+    var(--scanline) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Ambient glows */
+@keyframes glow-drift-a {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(60px, 40px);
+  }
+}
+
+@keyframes glow-drift-b {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-50px, -30px);
+  }
+}
+
+.desktop-glow-a {
+  animation: glow-drift-a 24s ease-in-out infinite;
+}
+.desktop-glow-b {
+  animation: glow-drift-b 30s ease-in-out infinite;
+}
+
+/* Portrait card */
+/* Neutral base for the teal tint applied in the component */
+.desktop-portrait-img {
+  filter: grayscale(1) contrast(1.1) brightness(0.92);
+}
+
+.desktop-portrait {
+  animation: portrait-float 9s ease-in-out infinite;
+}
+
+@keyframes portrait-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Scan beams */
+.scan-beam-v,
+.scan-beam-h {
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.scan-beam-v {
+  height: 8rem;
+  background: linear-gradient(to bottom, transparent, rgba(94, 234, 212, 0.07));
+  animation: scan-down 9s linear infinite;
+}
+
+.scan-beam-h {
+  width: 8rem;
+  background: linear-gradient(to right, transparent, rgba(94, 234, 212, 0.06));
+  animation: scan-right 14s linear 3s infinite; /* offset so the two never sync */
+}
+
+/* Bright leading edge of each beam */
+.scan-beam-v::after,
+.scan-beam-h::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(94, 234, 212, 0.55),
+    transparent
+  );
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.45);
+}
+
+.scan-beam-v::after {
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+}
+
+.scan-beam-h::after {
+  inset-block: 0;
+  right: 0;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(94, 234, 212, 0.55),
+    transparent
+  );
+}
+
+/* Moves for ~60% of the cycle, then rests hidden, so it feels like a pulse */
+@keyframes scan-down {
+  0% {
+    transform: translateY(-8rem);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateY(100dvh);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(100dvh);
+    opacity: 0;
+  }
+}
+
+@keyframes scan-right {
+  0% {
+    transform: translateX(-8rem);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  62% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(100vw);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-glow-a,
+  .desktop-glow-b,
+  .desktop-portrait {
+    animation: none;
+  }
+
+  .scan-beam-v,
+  .scan-beam-h {
+    animation: none;
+    display: none;
+  }
+}

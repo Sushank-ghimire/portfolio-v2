@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegistration from "@/components/worker/service-worker";
@@ -11,27 +11,52 @@ const geistSans = Geist({
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["greek"],
+  subsets: ["latin"],
+  display: "swap",
 });
 
+const SITE_URL = "https://ghimiresushank.com.np";
+const SITE_NAME = "Sushank Ghimire";
+const TITLE = "Sushank Ghimire | Full-Stack Developer in Kathmandu, Nepal";
+const DESCRIPTION =
+  "Sushank Ghimire is a full-stack developer from Kathmandu, Nepal, building web apps with React, Next.js, Node.js, Go and Python. See projects and get in touch.";
+
+export const viewport: Viewport = {
+  themeColor: "#0f172a",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: "Sushank Ghimire | Innovative Full-Stack Developer",
-  description:
-    "Transforming ideas into exceptional digital experiences. I help build cutting edge web applications with React, Next.js, Node.js, and Python that help address real business challenges. Let's create something remarkable together.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DESCRIPTION,
+  applicationName: `${SITE_NAME} Portfolio`,
   keywords: [
-    "software developer",
-    "full-stack developer",
-    "React",
-    "Next.js",
-    "Node.js",
-    "portfolio",
-    "software engineer",
     "Sushank Ghimire",
-    "Kathmandu",
-    "Nepal",
-    "Data Analyst",
+    "full-stack developer",
+    "software developer Nepal",
+    "web developer Kathmandu",
+    "React developer",
+    "Next.js developer",
+    "Node.js",
     "Python",
+    "portfolio",
   ],
+  authors: [{ name: SITE_NAME, url: SITE_URL }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  generator: "Next.js",
+  category: "technology",
+
+  alternates: {
+    canonical: "/",
+  },
+
   icons: {
     icon: [
       { url: "/icons/72x72.png", sizes: "72x72", type: "image/png" },
@@ -41,45 +66,40 @@ export const metadata: Metadata = {
     apple: [{ url: "/icons/180x180.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.json",
-  authors: [{ name: "Sushank Ghimire", url: "https://ghimiresushank.com.np" }],
-  creator: "Sushank Ghimire",
-  publisher: "Sushank Ghimire",
-  metadataBase: new URL("https://ghimiresushank.com.np"),
+
   openGraph: {
     type: "website",
-    url: "https://ghimiresushank.com.np",
-    title: "Sushank Ghimire | Crafting Digital Excellence",
-    description:
-      "Full-stack developer who transforms intricate issues into sophisticated solutions. Discover my portfolio of pioneering web applications created with state-of-the-art technology.",
-    siteName: "Sushank Ghimire Portfolio",
+    url: SITE_URL,
+    siteName: `${SITE_NAME} Portfolio`,
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_US",
     emails: ["contact@ghimiresushank.com.np"],
   },
+
   twitter: {
     card: "summary_large_image",
     site: "@ghimire_sushank",
-    title: "Sushank Ghimire | Web Development Virtuoso",
-    description:
-      "Discover how I blend creativity with technical expertise to deliver impactful digital solutions that drive results.",
+    creator: "@ghimire_sushank",
+    title: TITLE,
+    description: DESCRIPTION,
   },
-  alternates: {
-    canonical: "https://ghimiresushank.com.np",
-  },
+
   appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
-  generator: "Next.js",
-  other: {
-    "og:see_also": "https://facebook.com/sushank.ghimire.np",
-    "og:see_also:1": "https://www.linkedin.com/in/sushank-ghimire",
-    "og:see_also:2": "https://instagram.com/ghimiresushank",
-  },
+
   robots: {
     index: true,
     follow: true,
-    nocache: false,
     googleBot: {
       index: true,
       follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 };
@@ -90,7 +110,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${inter.variable} h-full antialiased bg-background`}
     >
-      <body className="min-h-screen w-screen font-inter overflow-x-hidden bg-background text-foreground">
+      <body className="min-h-screen w-full overflow-x-hidden bg-background text-foreground">
         <ServiceWorkerRegistration />
         {children}
         <JsonLd />

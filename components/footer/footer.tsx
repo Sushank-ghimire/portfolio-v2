@@ -1,12 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import ContactModal from "@/components/contact/modal/contact-modal";
-import { FooterMascot } from "./mascot";
+import MascotAction from "./mascot-action";
 
 export default function Footer() {
-  const [modalOpen, setModalOpen] = useState(false);
-
   return (
     <footer className="relative pt-16 pb-4 text-muted leading-relaxed">
       <div>
@@ -29,33 +25,7 @@ export default function Footer() {
         © {new Date().getFullYear()} Sushank Ghimire. All rights reserved.
       </p>
 
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={modalOpen}
-        aria-controls="contact-modal"
-        onClick={() => setModalOpen(true)}
-        className="
-          fixed
-          right-1
-          bottom-1
-          z-40
-          cursor-pointer
-          p-1
-          text-slate-400
-          transition-all
-          duration-300
-          hover:text-teal-300
-          sm:right-4
-          sm:bottom-4
-          lg:right-8
-          lg:bottom-8
-        "
-      >
-        <FooterMascot />
-      </button>
-
-      <ContactModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+      <MascotAction />
     </footer>
   );
 }
