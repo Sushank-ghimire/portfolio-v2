@@ -14,9 +14,7 @@ import { WINDOW_CONFIG } from "../config/window-config";
 import type { WindowId } from "../config/desktop-types";
 import { experience, projects } from "@/constants/portfolio";
 
-/* ------------------------------------------------------------------ */
-/* Types                                                               */
-/* ------------------------------------------------------------------ */
+/* Types */
 
 type Entry = {
   id: number;
@@ -53,9 +51,7 @@ const PROMPT = "sushank@portfolio:~$";
 const EMAIL = "contact@ghimiresushank.com.np";
 const GITHUB = "https://github.com/Sushank-ghimire";
 
-/* ------------------------------------------------------------------ */
-/* Small output building blocks                                        */
-/* ------------------------------------------------------------------ */
+/* Small output building blocks */
 
 function Dim({ children }: { children: ReactNode }) {
   return <span className="text-muted-foreground">{children}</span>;
@@ -117,9 +113,7 @@ const findProject = (query: string) => {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/* ------------------------------------------------------------------ */
 /* Commands: add a new command by adding one entry here                */
-/* ------------------------------------------------------------------ */
 
 const COMMANDS: Record<string, Command> = {
   help: {
@@ -293,11 +287,9 @@ const COMMANDS: Record<string, Command> = {
               {sorted.map(([tech, n]) => (
                 <Tag key={tech}>
                   {tech}
-                  {n > 1 && <span className="ml-1 text-accent">×{n}</span>}
                 </Tag>
               ))}
             </div>
-            <Dim>Counted from the projects listed in this portfolio.</Dim>
           </div>
         ),
       };
@@ -517,9 +509,7 @@ const commonPrefix = (words: string[]) =>
     return prefix.slice(0, i);
   });
 
-/* ------------------------------------------------------------------ */
 /* Component                                                           */
-/* ------------------------------------------------------------------ */
 
 export function TerminalWindow() {
   const openWindow = useDesktopStore((s) => s.openWindow);
