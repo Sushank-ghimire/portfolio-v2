@@ -1,5 +1,13 @@
+"use client";
+
 import { FaFacebook, FaGithub, FaLinkedin } from "react-icons/fa";
 import { FiMail } from "react-icons/fi";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@animate-ui/react/primitives/tooltip";
 
 const socialLinks = [
   {
@@ -24,30 +32,40 @@ const socialLinks = [
   },
 ];
 
+const TOOLTIP_CLASS =
+  "z-50 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground shadow-lg";
+
 export function SocialLinks() {
   return (
-    <div className="flex items-center gap-5 sm:pt-6">
-      {socialLinks.map((social) => {
-        const Icon = social.icon;
+    <TooltipProvider openDelay={150}>
+      <div className="flex items-center gap-5 sm:pt-6">
+        {socialLinks.map(({ label, href, icon: Icon }) => {
+          const isMail = href.startsWith("mailto:");
 
-        return (
-          <a
-            key={social.label}
-            href={social.href}
-            target={social.href.startsWith("mailto:") ? undefined : "_blank"}
-            rel={social.href.startsWith("mailto:") ? undefined : "noreferrer"}
-            aria-label={social.label}
-            className="
-              text-muted
-              transition
-              duration-200
-              hover:-translate-y-0.5
-            "
-          >
-            <Icon className="h-5 w-5 hover:text-accent" aria-hidden="true" />
-          </a>
-        );
-      })}
-    </div>
+          return (
+            <Tooltip key={label} side="top" sideOffset={10}>
+              <TooltipTrigger asChild>
+                <a
+                  href={href}
+                  target={isMail ? undefined : "_blank"}
+                  rel={isMail ? undefined : "noreferrer"}
+                  aria-label={label}
+                  className="
+                    rounded-md text-muted outline-none
+                    transition duration-200
+                    hover:-translate-y-0.5 hover:text-accent
+                    focus-visible:text-accent focus-visible:ring-2 focus-visible:ring-accent/60
+                  "
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </TooltipTrigger>
+
+              <TooltipContent className={TOOLTIP_CLASS}>{label}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+      </div>
+    </TooltipProvider>
   );
 }

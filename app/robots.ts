@@ -8,11 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/api/"],
       },
-      {
-        userAgent: "GoogleBot",
-        allow: "/",
-        disallow: ["/api/"],
-      },
     ],
+    sitemap: "https://ghimiresushank.com.np/sitemap.xml",
   };
 }
