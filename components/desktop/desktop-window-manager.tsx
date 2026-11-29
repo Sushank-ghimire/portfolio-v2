@@ -33,7 +33,7 @@ const WINDOW_COMPONENTS: Record<WindowId, ComponentType> = {
     import("./windows/experience-window").then((m) => m.ExperienceWindow),
   ),
   terminal: lazyWindow(() =>
-    import("./windows/terminal-window").then((m) => m.TerminalWindow),
+    import("./windows/terminal/terminal-window").then((m) => m.TerminalWindow),
   ),
   contact: lazyWindow(() =>
     import("./windows/contact-window").then((m) => m.ContactWindow),
