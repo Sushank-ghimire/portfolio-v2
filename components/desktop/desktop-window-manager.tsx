@@ -39,7 +39,7 @@ const WINDOW_COMPONENTS: Record<WindowId, ComponentType> = {
     import("./windows/contact-window").then((m) => m.ContactWindow),
   ),
   settings: lazyWindow(() =>
-    import("./windows/settings-window").then((m) => m.SettingsWindow),
+    import("./windows/settings/settings-window").then((m) => m.SettingsWindow),
   ),
 };
 

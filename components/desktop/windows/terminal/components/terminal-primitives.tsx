@@ -6,7 +6,13 @@ export function Dim({ children }: { children: ReactNode }) {
   return <span className="text-muted-foreground">{children}</span>;
 }
 
-export function ExtLink({ href, children }: { href: string; children: ReactNode }) {
+export function ExtLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
   return (
     <a
       href={href}

@@ -15,7 +15,7 @@ export default function MascotAction() {
   const modalOpen = contactOpen || developerOpen;
 
   const handleMascotClick = () => {
-    const isLargeScreen = window.matchMedia("(min-width: 1024px)").matches;
+    const isLargeScreen = window.matchMedia("(min-width: 768px)").matches;
 
     if (isLargeScreen) {
       setDeveloperOpen(true);

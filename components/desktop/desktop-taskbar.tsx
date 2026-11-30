@@ -6,6 +6,7 @@ import { WINDOW_CONFIG } from "./config/window-config";
 import { PanelBottomClose, Power } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/shallow";
+import { useDesktopSounds } from "./audio/desktop-audio-provider";
 
 const appIds: WindowId[] = [
   "about",
@@ -35,6 +36,8 @@ export function DesktopTaskbar() {
     })),
   );
 
+  const { playSound } = useDesktopSounds();
+
   const [confirmExit, setConfirmExit] = useState(false);
 
   // Confirmation expires after 4s
@@ -52,15 +55,19 @@ export function DesktopTaskbar() {
 
     if (win.isMinimized) {
       restoreWindow(id);
+      playSound("restore");
     } else if (activeWindow === id) {
       minimizeWindow(id);
+      playSound("minimize");
     } else {
       focusWindow(id);
+      playSound("notification");
     }
   };
 
   const showDesktop = () => {
     visibleApps.forEach((id) => minimizeWindow(id));
+    playSound("minimize");
   };
 
   const openCount = Object.values(windows).filter((w) => w.isOpen).length;
