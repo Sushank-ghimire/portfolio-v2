@@ -9,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@animate-ui/react/primitives/tooltip";
+import { useDesktopSounds } from "./audio/desktop-audio-provider";
 
 const dockApps: WindowId[] = [
   "about",
@@ -25,6 +26,7 @@ const TOOLTIP_CLASS =
 
 export function DesktopDock() {
   const { openWindow, minimizeWindow, windows } = useDesktopStore();
+  const { playSound } = useDesktopSounds();
 
   const hasMaximized = useDesktopStore((s) =>
     Object.values(s.windows).some(
@@ -70,9 +72,15 @@ export function DesktopDock() {
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  onClick={() =>
-                    isVisible ? minimizeWindow(id) : openWindow(id)
-                  }
+                  onClick={() => {
+                    if (isVisible) {
+                      minimizeWindow(id);
+                      playSound("minimize");
+                    } else {
+                      openWindow(id);
+                      playSound("click");
+                    }
+                  }}
                   aria-label={`${action} ${config.title}`}
                   data-open={isOpen}
                   className={`

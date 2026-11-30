@@ -16,7 +16,9 @@ export function TerminalPrompt({
 }) {
   return (
     <form onSubmit={onSubmit} className="flex items-center gap-2">
-      <span className="shrink-0 text-(--terminal-prompt,var(--accent))">{PROMPT}</span>
+      <span className="shrink-0 text-(--terminal-prompt,var(--accent))">
+        {PROMPT}
+      </span>
       <input
         ref={inputRef}
         value={input}

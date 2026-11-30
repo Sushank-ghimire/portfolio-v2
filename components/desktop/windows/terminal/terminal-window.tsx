@@ -12,11 +12,15 @@ export function TerminalWindow() {
     <div
       className="flex h-full min-h-0 flex-col bg-(--terminal-inset,var(--background)) font-mono text-xs text-(--terminal-output,var(--foreground))"
       onClick={() => {
-        if (!window.getSelection()?.toString()) terminal.inputRef.current?.focus();
+        if (!window.getSelection()?.toString())
+          terminal.inputRef.current?.focus();
       }}
     >
       <TerminalHeader />
-      <div ref={terminal.bodyRef} className="window-scroll min-h-0 flex-1 overflow-y-auto p-4 leading-6">
+      <div
+        ref={terminal.bodyRef}
+        className="window-scroll min-h-0 flex-1 overflow-y-auto p-4 leading-6"
+      >
         {terminal.entries.map((entry) => (
           <div key={entry.id} className="mb-3">
             <TerminalEntryView entry={entry} run={terminal.execute} />

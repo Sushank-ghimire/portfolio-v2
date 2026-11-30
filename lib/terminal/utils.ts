@@ -34,7 +34,9 @@ export function createCommandLookup(commands: Record<string, TerminalCommand>) {
   return lookup;
 }
 
-export function getCompletableCommands(commands: Record<string, TerminalCommand>) {
+export function getCompletableCommands(
+  commands: Record<string, TerminalCommand>,
+) {
   return Object.keys(commands).filter((name) => !commands[name].hidden);
 }
 

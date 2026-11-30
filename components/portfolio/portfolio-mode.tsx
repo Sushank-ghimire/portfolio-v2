@@ -10,8 +10,8 @@ export function PortfolioMode() {
   if (isDeveloperMode) {
     return (
       <div
-        key={isDeveloperMode ? "developer" : "standard"}
-        data-mode={isDeveloperMode ? "developer" : "standard"}
+        key={"developer"}
+        data-mode={"developer"}
         className="mode-enter min-h-screen"
       >
         <DeveloperPortfolio />

@@ -8,7 +8,11 @@ interface PortfolioShellProps {
 
 export function PortfolioShell({ children }: PortfolioShellProps) {
   return (
-    <div className="relative isolate min-h-screen bg-background">
+    <div
+      key={"standard"}
+      data-mode="standard"
+      className="relative isolate min-h-screen bg-background"
+    >
       <CursorSpotlight opacity={0.15} size={800} />
 
       <div className="relative z-10 mx-auto min-h-screen max-w-7xl px-6 md:px-12 lg:px-16">

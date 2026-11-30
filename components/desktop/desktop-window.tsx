@@ -6,6 +6,7 @@ import { WindowId } from "./config/desktop-types";
 import { useDesktopStore } from "@/store/desktop-store";
 import { WINDOW_CONFIG } from "./config/window-config";
 import { useShallow } from "zustand/shallow";
+import { useDesktopSounds } from "./audio/desktop-audio-provider";
 
 interface DesktopWindowProps {
   id: WindowId;
@@ -47,6 +48,8 @@ export function DesktopWindow({ id, children }: DesktopWindowProps) {
   } | null>(null);
 
   const [interacting, setInteracting] = useState(false);
+
+  const { playSound } = useDesktopSounds();
 
   const {
     activeWindow,
@@ -272,7 +275,10 @@ export function DesktopWindow({ id, children }: DesktopWindowProps) {
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
           onPointerCancel={handleDragEnd}
-          onDoubleClick={() => maximizeWindow(id)}
+          onDoubleClick={() => {
+            maximizeWindow(id);
+            playSound("maximize");
+          }}
           className={`
             flex h-12 shrink-0 touch-none select-none
             items-center justify-between border-b border-border px-3 sm:px-4
@@ -309,7 +315,10 @@ export function DesktopWindow({ id, children }: DesktopWindowProps) {
           >
             <button
               type="button"
-              onClick={() => minimizeWindow(id)}
+              onClick={() => {
+                minimizeWindow(id);
+                playSound("minimize");
+              }}
               aria-label="Minimize window"
               title="Minimize"
               className="rounded-md p-2 text-muted outline-none transition hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent/60"
@@ -319,7 +328,10 @@ export function DesktopWindow({ id, children }: DesktopWindowProps) {
 
             <button
               type="button"
-              onClick={() => maximizeWindow(id)}
+              onClick={() => {
+                maximizeWindow(id);
+                playSound("maximize");
+              }}
               aria-label={
                 win.isMaximized ? "Restore window" : "Maximize window"
               }
@@ -335,7 +347,10 @@ export function DesktopWindow({ id, children }: DesktopWindowProps) {
 
             <button
               type="button"
-              onClick={() => closeWindow(id)}
+              onClick={() => {
+                closeWindow(id);
+                playSound("close");
+              }}
               aria-label="Close window"
               title="Close"
               className="rounded-md p-2 text-muted outline-none transition hover:bg-red-500/15 hover:text-red-400 focus-visible:ring-2 focus-visible:ring-red-400/50"
