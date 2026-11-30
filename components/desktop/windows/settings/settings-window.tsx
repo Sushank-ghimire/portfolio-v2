@@ -9,6 +9,7 @@ import type { WindowId } from "@/components/desktop/config/desktop-types";
 import { useShallow } from "zustand/shallow";
 import { SoundSettings } from "./components/sound-settings";
 import { StartupSettings } from "./components/startup-settings";
+import { useDesktopSounds } from "../../audio/desktop-audio-provider";
 
 const APP_IDS = (Object.keys(WINDOW_CONFIG) as WindowId[]).filter(
   (id) => id !== "settings",
@@ -47,6 +48,8 @@ export function SettingsWindow() {
       })),
     );
 
+  const { playSound } = useDesktopSounds();
+
   const [confirmExit, setConfirmExit] = useState(false);
 
   // Confirmation expires after 4s
@@ -75,7 +78,10 @@ export function SettingsWindow() {
             <button
               type="button"
               disabled={openIds.length === 0}
-              onClick={() => openIds.forEach((id) => closeWindow(id))}
+              onClick={() => {
+                openIds.forEach((id) => closeWindow(id));
+                playSound("close");
+              }}
               className="rounded-lg px-2.5 py-1 text-xs text-muted outline-none transition hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-30"
             >
               Close all
@@ -121,7 +127,10 @@ export function SettingsWindow() {
                   <div className="flex shrink-0 items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => openWindow(id)}
+                      onClick={() => {
+                        openWindow(id);
+                        playSound("open");
+                      }}
                       aria-label={`${win.isOpen ? "Focus" : "Open"} ${config.title}`}
                       title={win.isOpen ? "Focus" : "Open"}
                       className="rounded-md p-2 text-muted outline-none transition hover:bg-surface-hover hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/60"
@@ -132,7 +141,10 @@ export function SettingsWindow() {
                     {win.isOpen && (
                       <button
                         type="button"
-                        onClick={() => closeWindow(id)}
+                        onClick={() => {
+                          closeWindow(id);
+                          playSound("close");
+                        }}
                         aria-label={`Close ${config.title}`}
                         title="Close"
                         className="rounded-md p-2 text-muted outline-none transition hover:bg-red-500/10 hover:text-red-400 focus-visible:ring-2 focus-visible:ring-red-400/50"
@@ -194,9 +206,14 @@ export function SettingsWindow() {
 
             <button
               type="button"
-              onClick={() =>
-                confirmExit ? exitDeveloperMode() : setConfirmExit(true)
-              }
+              onClick={() => {
+                if (confirmExit) {
+                  exitDeveloperMode();
+                  playSound("close");
+                } else {
+                  setConfirmExit(true);
+                }
+              }}
               className={`mt-5 flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-red-400/50 active:scale-[0.99] ${
                 confirmExit
                   ? "border-red-500/40 bg-red-500/20 text-red-300"

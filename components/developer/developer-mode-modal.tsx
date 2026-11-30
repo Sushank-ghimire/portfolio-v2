@@ -5,6 +5,7 @@ import ModalBackdrop from "@/components/contact/modal/modal-backdrop";
 import ModalCloseButton from "@/components/contact/modal/modal-close-button";
 import type { ContactModalProps } from "@/components/contact/contact-types";
 import { useModalLifecycle } from "@/hooks/modal/use-modal-lifecycle";
+import { useDesktopSounds } from "../desktop/audio/desktop-audio-provider";
 
 interface DeveloperModeModalProps extends ContactModalProps {
   isDeveloperMode: boolean;
@@ -22,9 +23,12 @@ export default function DeveloperModeModal({
     onClose,
   });
 
+  const { playSound } = useDesktopSounds();
+
   if (!shouldRender) return null;
 
   const handleToggle = () => {
+    playSound("open");
     onToggleDeveloperMode();
     onClose();
   };
