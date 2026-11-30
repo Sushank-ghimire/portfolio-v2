@@ -1,5 +1,12 @@
+import { DesktopAudioProvider } from "@/components/desktop/audio/desktop-audio-provider";
+import { DesktopInitializer } from "@/components/desktop/desktop-initializer";
 import { PortfolioMode } from "@/components/portfolio/portfolio-mode";
 
 export default function Home() {
-  return <PortfolioMode />;
+  return (
+    <DesktopAudioProvider>
+      <DesktopInitializer />
+      <PortfolioMode />
+    </DesktopAudioProvider>
+  );
 }
