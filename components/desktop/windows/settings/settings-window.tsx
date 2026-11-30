@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Power, AppWindow, Keyboard, X, ExternalLink } from "lucide-react";
-import { WindowContent } from "../window-content";
+import { WindowContent } from "@/components/desktop/window-content";
 import { useDesktopStore } from "@/store/desktop-store";
-import { WINDOW_CONFIG } from "../config/window-config";
-import type { WindowId } from "../config/desktop-types";
+import { WINDOW_CONFIG } from "@/components/desktop/config/window-config";
+import type { WindowId } from "@/components/desktop/config/desktop-types";
 import { useShallow } from "zustand/shallow";
+import { SoundSettings } from "./components/sound-settings";
+import { StartupSettings } from "./components/startup-settings";
 
 const APP_IDS = (Object.keys(WINDOW_CONFIG) as WindowId[]).filter(
   (id) => id !== "settings",
@@ -165,6 +167,12 @@ export function SettingsWindow() {
             ))}
           </dl>
         </section>
+
+        {/* Sound preferences */}
+        <SoundSettings />
+
+        {/* Startup preferences */}
+        <StartupSettings />
 
         {/* Environment */}
         <section
