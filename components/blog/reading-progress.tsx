@@ -1,54 +1,28 @@
+
 "use client";
 
-import { useEffect, useRef } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
 
 export function ReadingProgress() {
-  const barRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll();
 
-  useEffect(() => {
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-
-      const scrollable =
-        document.documentElement.scrollHeight - window.innerHeight;
-
-      const progress =
-        scrollable > 0
-          ? Math.min(Math.max(window.scrollY / scrollable, 0), 1)
-          : 0;
-
-      barRef.current?.style.setProperty("transform", `scaleX(${progress})`);
-    };
-
-    const onScroll = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(update);
-      }
-    };
-
-    update();
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 110,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   return (
     <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-100 h-1"
+      className="fixed inset-x-0 top-0 z-100 h-1 pointer-events-none"
+      role="progressbar"
+      aria-label="Reading progress"
+      aria-valuemin={0}
+      aria-valuemax={100}
     >
-      <div
-        ref={barRef}
-        className="h-full origin-left scale-x-0 bg-red-500 will-change-transform"
+      <motion.div
+        className="h-full w-full origin-center bg-accent"
+        style={{ scaleX }}
       />
     </div>
   );
