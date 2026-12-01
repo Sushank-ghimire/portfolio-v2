@@ -18,6 +18,30 @@
 
   --accent-soft: rgba(45, 212, 191, 0.1);
   --grid-major: rgba(148, 163, 184, 0.05);
+
+  /* Blog Page Tokens */
+  --blog-code-background: #0b1322;
+  --blog-inline-code: rgba(94, 234, 212, 0.12);
+  --blog-quote-border: var(--accent);
+  --blog-selection: rgba(94, 234, 212, 0.2);
+
+  /* Blog typography */
+  --blog-heading: var(--foreground);
+  --blog-body: var(--muted);
+  --blog-meta: var(--muted-foreground);
+  --blog-link: var(--accent);
+  --blog-link-hover: var(--accent-strong);
+
+  /* Blog UI */
+  --blog-tag-background: var(--accent-soft);
+  --blog-tag-foreground: var(--accent);
+  --blog-divider: var(--border);
+  --blog-card-background: var(--surface);
+  --blog-card-hover: var(--surface-hover);
+
+  /* Blog layout */
+  --blog-content-width: 760px;
+  --blog-sidebar-width: 240px;
 }
 
 @theme inline {
@@ -37,6 +61,27 @@
 
   --color-border: var(--border);
   --color-border-hover: var(--border-hover);
+
+  /* Blog colors */
+  --color-blog-code: var(--blog-code-background);
+  --color-blog-inline: var(--blog-inline-code);
+
+  --color-blog-heading: var(--blog-heading);
+  --color-blog-body: var(--blog-body);
+  --color-blog-meta: var(--blog-meta);
+
+  --color-blog-link: var(--blog-link);
+  --color-blog-link-hover: var(--blog-link-hover);
+
+  --color-blog-tag: var(--blog-tag-background);
+  --color-blog-tag-foreground: var(--blog-tag-foreground);
+
+  --color-blog-divider: var(--blog-divider);
+  --color-blog-card: var(--blog-card-background);
+  --color-blog-card-hover: var(--blog-card-hover);
+
+  --color-quote-border: var(--blog-quote-border);
+  --color-blog-selection: var(--blog-selection);
 }
 
 /* Developer mode only: terminal and desktop additions */
