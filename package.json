@@ -13,6 +13,8 @@
     "@animate-ui/react": "^2.4.6",
     "@base-ui/react": "^1.9.0",
     "@floating-ui/react": "^0.27.20",
+    "@upstash/ratelimit": "^2.2.3",
+    "@upstash/redis": "^1.41.1",
     "github-slugger": "^2.0.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.81.0",
@@ -29,6 +31,7 @@
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
     "resend": "^6.20.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
