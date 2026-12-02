@@ -4,6 +4,8 @@ import "./globals.css";
 import ServiceWorkerRegistration from "@/components/worker/service-worker";
 import JsonLd from "@/components/seo/json-ld";
 import { DESCRIPTION, SITE_NAME, SITE_URL, TITLE } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -106,8 +108,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${inter.variable} h-full antialiased bg-background`}
     >
       <body className="min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+        <Analytics />
         <ServiceWorkerRegistration />
         {children}
+        <SpeedInsights />
         <JsonLd />
       </body>
     </html>
