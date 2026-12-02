@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Terminal, MessageSquare } from "lucide-react";
 import { FooterMascot } from "@/components/footer/mascot";
 import ContactModal from "@/components/contact/modal/contact-modal";
 import DeveloperModeModal from "@/components/developer/developer-mode-modal";
@@ -14,7 +15,7 @@ export default function MascotAction() {
 
   const modalOpen = contactOpen || developerOpen;
 
-  const handleMascotClick = () => {
+  const handleOpen = () => {
     const isLargeScreen = window.matchMedia("(min-width: 768px)").matches;
 
     if (isLargeScreen) {
@@ -34,22 +35,42 @@ export default function MascotAction() {
 
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={modalOpen}
-        aria-controls={developerOpen ? "developer-mode-modal" : "contact-modal"}
-        onClick={handleMascotClick}
+      <div
         className="
-          fixed right-1 bottom-1 z-40 cursor-pointer p-1
-          text-muted transition-all duration-300
-          hover:-translate-y-0.5 hover:text-accent
+          fixed right-1 bottom-1 z-40 flex flex-col items-center p-1
           sm:right-4 sm:bottom-4
           lg:right-8 lg:bottom-8
         "
       >
         <FooterMascot />
-      </button>
+
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={modalOpen}
+          aria-controls={
+            developerOpen ? "developer-mode-modal" : "contact-modal"
+          }
+          onClick={handleOpen}
+          className="
+            -mt-2 inline-flex items-center gap-1.5 rounded-full
+            border border-border bg-surface/90 px-3 py-1.5
+            text-xs font-medium text-muted backdrop-blur
+            outline-none transition-all duration-200
+            hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent
+            focus-visible:ring-2 focus-visible:ring-accent/60
+          "
+        >
+          <span className="hidden md:inline-flex items-center gap-1.5">
+            <Terminal className="h-3.5 w-3.5" />
+            Developer mode
+          </span>
+          <span className="inline-flex items-center gap-1.5 md:hidden">
+            <MessageSquare className="h-3.5 w-3.5" />
+            Say hi
+          </span>
+        </button>
+      </div>
 
       <ContactModal
         isOpen={contactOpen}
