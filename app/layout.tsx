@@ -3,6 +3,7 @@ import { Geist, Inter } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegistration from "@/components/worker/service-worker";
 import JsonLd from "@/components/seo/json-ld";
+import { DESCRIPTION, SITE_NAME, SITE_URL, TITLE } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,12 +15,6 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
 });
-
-const SITE_URL = "https://ghimiresushank.com.np";
-const SITE_NAME = "Sushank Ghimire";
-const TITLE = "Sushank Ghimire | Full-Stack Developer in Kathmandu, Nepal";
-const DESCRIPTION =
-  "Sushank Ghimire is a full-stack developer from Kathmandu, Nepal, building web apps with React, Next.js, Node.js, Go and Python. See projects and get in touch.";
 
 export const viewport: Viewport = {
   themeColor: "#0f172a",
