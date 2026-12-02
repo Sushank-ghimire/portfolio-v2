@@ -2,73 +2,103 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { EmailTemplate } from "@/components/templates/contact";
 
-function getResend() {
-  const key = process.env.RESEND_API_KEY!;
-  if (!key) {
-    throw new Error("RESEND_API_KEY is missing");
-  }
-  return new Resend(key);
-}
+import { contactSchema } from "@/lib/contact-validation";
+import {
+  getClientIp,
+  acquireContactLock,
+  markContactSuccess,
+  releaseContactLock,
+} from "@/lib/upstash/rate-limit";
 
 export async function POST(req: NextRequest) {
-  const resend = getResend();
-  const mail = process.env.FORM_SEND_EMAIL;
   try {
     const body = await req.json();
+    const parsed = contactSchema.safeParse(body);
 
-    const { name, email, message } = body;
-
-    if (!name || !email || !message) {
+    if (!parsed.success) {
       return NextResponse.json(
         {
           success: false,
-          message: "Name, email, and message are required.",
+          message: "Please provide valid contact details.",
+          errors: parsed.error.flatten().fieldErrors,
         },
         { status: 400 },
       );
     }
 
-    if (!email) {
-      throw new Error("Email is required to send mail");
-    }
+    const ip = getClientIp(req);
 
-    const { data, error } = await resend.emails.send({
-      from: `Portfolio Contact Form <${mail}>`,
-      to: ["ghimiresushank64@gmail.com"],
-      subject: "Contact Form Submission",
-      html: EmailTemplate({ name, email, message }),
-    });
-
-    if (!data?.id || error) {
+    if (!ip) {
       return NextResponse.json(
-        {
-          message: "Failed to send message to the user",
-          success: false,
-          error: error?.message,
-        },
-        { status: 500 },
+        { success: false, message: "Unable to identify request." },
+        { status: 400 },
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      message: "Message submitted successfully.",
-    });
-  } catch (err) {
-    if (err instanceof Error) {
+    const lock = await acquireContactLock(ip);
+
+    if (!lock.allowed) {
+      const isCooldown = lock.reason === "cooldown";
+
       return NextResponse.json(
         {
           success: false,
-          message: err.message,
+          message: isCooldown
+            ? "You can send another message after one hour."
+            : "Your previous submission is being processed.",
+          ...(isCooldown && {
+            retryAfter: lock.retryAfter,
+          }),
         },
-        { status: 500 },
+        {
+          status: 429,
+          headers: isCooldown ? { "Retry-After": String(lock.retryAfter) } : {},
+        },
       );
     }
+
+    try {
+      const { name, email, message } = parsed.data;
+
+      if (!process.env.RESEND_API_KEY || !process.env.FORM_SEND_EMAIL) {
+        throw new Error("Email service is not configured.");
+      }
+
+      const resend = new Resend(process.env.RESEND_API_KEY);
+
+      const { data, error } = await resend.emails.send({
+        from: `Portfolio Contact Form <${process.env.FORM_SEND_EMAIL}>`,
+        to: [process.env.CONTACT_RECEIVER_EMAIL!],
+        subject: "Contact Form Submission",
+        html: EmailTemplate({ name, email, message }),
+      });
+
+      if (error || !data?.id) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Unable to send your message. Please try again.",
+          },
+          { status: 502 },
+        );
+      }
+
+      await markContactSuccess(lock.identifier);
+
+      return NextResponse.json({
+        success: true,
+        message: "Message submitted successfully.",
+      });
+    } finally {
+      await releaseContactLock(lock.lockKey, lock.token);
+    }
+  } catch (error) {
+    console.error("Contact API error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to submit form.",
+        message: "Something went wrong. Please try again later.",
       },
       { status: 500 },
     );
