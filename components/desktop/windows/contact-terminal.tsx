@@ -137,7 +137,7 @@ export function ContactTerminal({
     } else {
       push(
         ["error", `✗ ${submitError || "Couldn't send your message."}`],
-        ["hint", "Something went wrong on my side. Please try again."],
+        ["hint", "Please try again later after some time."],
       );
       setPhase("retry");
     }

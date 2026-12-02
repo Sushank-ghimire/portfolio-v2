@@ -48,15 +48,21 @@ export function useContactForm() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error("Failed to send message.");
+        throw new Error(
+          data.message || "Failed to send message."
+        );
       }
 
       setIsSuccess(true);
       return true;
-    } catch {
-      setSubmitError(
-        "Something went wrong while sending your message. Please try again.",
-      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setSubmitError(err.message);
+      } else {
+        setSubmitError(
+          "Something went wrong while sending your message. Please try again.",
+        );
+      }
       return false;
     } finally {
       setIsSubmitting(false);
