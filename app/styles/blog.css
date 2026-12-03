@@ -16,6 +16,11 @@
   overflow-wrap: break-word;
 }
 
-.blog-prose ::selection {
-  background: var(--blog-selection, rgb(56 189 248 / 0.3));
+.tts-active {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 0.5rem var(--accent-soft);
+  border-radius: 0.25rem;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
 }
