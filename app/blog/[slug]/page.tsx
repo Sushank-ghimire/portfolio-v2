@@ -5,7 +5,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArticleLayout } from "@/components/blog/article-layout";
 import { mdxComponents } from "@/components/blog/mdx-components";
 import { mdxOptions } from "@/lib/blog/mdx";
-import { getAllPostSlugs, getPostBySlug } from "@/lib/blog/posts";
+import { getAllPosts, getAllPostSlugs, getPostBySlug } from "@/lib/blog/posts";
 import { getPostUrl } from "@/lib/blog/utils";
 import { getTableOfContents } from "@/components/blog/toc";
 
@@ -66,6 +66,11 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   const toc = getTableOfContents(post.content);
 
+  const posts = getAllPosts();
+  const index = posts.findIndex((p) => p.slug === slug);
+  const newer = index > 0 ? posts[index - 1] : undefined;
+  const older = index < posts.length - 1 ? posts[index + 1] : undefined;
+
   return (
     <ArticleLayout
       title={post.title}
@@ -77,6 +82,8 @@ export default async function BlogArticlePage({ params }: PageProps) {
       tags={post.tags}
       toc={toc}
       cover={post.cover}
+      newer={newer && { slug: newer.slug, title: newer.title }}
+      older={older && { slug: older.slug, title: older.title }}
     >
       <MDXRemote
         source={post.content}
