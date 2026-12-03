@@ -4,19 +4,29 @@ import { Suspense } from "react";
 import { BlogList } from "@/components/blog/blog-list";
 import { FilteredBlogList } from "@/components/blog/filtered-blog-list";
 import { getAllPosts } from "@/lib/blog/posts";
+import { SITE_URL } from "@/lib/site";
+
+const BLOG_TITLE = "Blog";
+const BLOG_DESCRIPTION =
+  "Articles, technical notes, development experiences, and perspectives on software engineering.";
 
 export const metadata: Metadata = {
-  title: "Blog",
-  description:
-    "Articles, technical notes, development experiences, and thoughts on software engineering.",
+  title: BLOG_TITLE,
+  description: BLOG_DESCRIPTION,
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
-    title: "Blog",
-    description:
-      "Articles, technical notes, development experiences, and thoughts on software engineering.",
     type: "website",
+    url: `${SITE_URL}/blog`,
+    siteName: "Sushank Ghimire",
+    title: BLOG_TITLE,
+    description: BLOG_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: BLOG_TITLE,
+    description: BLOG_DESCRIPTION,
   },
 };
 

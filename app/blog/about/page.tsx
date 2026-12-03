@@ -66,10 +66,10 @@ export default function AboutPage() {
               </p>
 
               <p>
-                I&apos;m currently working as a Junior Full-Stack Developer at
-                Januka Saving &amp; Credit Co-Operative, and studying B.Sc. CSIT
-                at Bhaktapur Multiple Campus. I&apos;m also interested in AI/ML
-                and Data Science.
+                I previously worked as a Junior Full-Stack Developer at Januka
+                Saving & Credit Co-Operative and am currently pursuing a B.Sc.
+                in CSIT at Bhaktapur Multiple Campus. I'm also interested in
+                AI/ML and Data Science.
               </p>
             </div>
           </section>
