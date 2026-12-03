@@ -48,9 +48,7 @@ export function useContactForm() {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(
-          data.message || "Failed to send message."
-        );
+        throw new Error(data.message || "Failed to send message.");
       }
 
       setIsSuccess(true);

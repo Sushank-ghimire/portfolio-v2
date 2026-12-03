@@ -15,25 +15,13 @@ export function DesktopInitializer() {
   useEffect(() => {
     if (!hasHydrated) return;
 
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
+    const desktop = useDesktopStore.getState();
 
-    const updateDeveloperMode = () => {
-      const desktop = useDesktopStore.getState();
-
-      if (openWithDeveloperMode || mediaQuery.matches) {
-        desktop.enterDeveloperMode();
-      } else {
-        desktop.exitDeveloperMode();
-      }
-    };
-
-    updateDeveloperMode();
-
-    mediaQuery.addEventListener("change", updateDeveloperMode);
-
-    return () => {
-      mediaQuery.removeEventListener("change", updateDeveloperMode);
-    };
+    if (openWithDeveloperMode) {
+      desktop.enterDeveloperMode();
+    } else {
+      desktop.exitDeveloperMode();
+    }
   }, [hasHydrated, openWithDeveloperMode]);
 
   return null;

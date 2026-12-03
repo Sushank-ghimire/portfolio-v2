@@ -1,6 +1,6 @@
 export const experience = [
   {
-    period: "2026 — present",
+    period: "Jan 2026 — Dec 2026",
     company: "Januka Saving & Credit Co-Operative PVT. Ltd.",
     role: "Junior Full-Stack Developer",
     description:

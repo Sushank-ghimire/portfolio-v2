@@ -5,9 +5,10 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArticleLayout } from "@/components/blog/article-layout";
 import { mdxComponents } from "@/components/blog/mdx-components";
 import { mdxOptions } from "@/lib/blog/mdx";
-import { getAllPostSlugs, getPostBySlug } from "@/lib/blog/posts";
-import { getPostUrl } from "@/lib/blog/utils";
+import { getAllPosts, getAllPostSlugs, getPostBySlug } from "@/lib/blog/posts";
+import { formatBlogDate, getPostUrl } from "@/lib/blog/utils";
 import { getTableOfContents } from "@/components/blog/toc";
+import { SITE_URL } from "@/lib/site";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -26,32 +27,49 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
 
   if (!post) {
-    return { title: "Article not found" };
+    return {
+      title: "Article not found",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
+
+  const canonical = `${SITE_URL}${getPostUrl(post.slug)}`;
+  const publishedTime = formatBlogDate(post.date);
+  const modifiedTime = formatBlogDate(post.updatedAt ?? post.date);
+
+  const coverImage = post.cover
+    ? new URL(post.cover, SITE_URL).toString()
+    : undefined;
 
   return {
     title: post.title,
     description: post.description,
     keywords: post.tags,
+
     alternates: {
-      canonical: getPostUrl(post.slug),
+      canonical,
     },
+
     openGraph: {
-      title: post.title,
-      description: post.description,
       type: "article",
-      publishedTime: new Date(`${post.date}T00:00:00.000Z`).toISOString(),
-      ...(post.updatedAt && {
-        modifiedTime: new Date(`${post.updatedAt}T00:00:00.000Z`).toISOString(),
-      }),
-      tags: post.tags,
-      ...(post.cover ? { images: [post.cover] } : {}),
-    },
-    twitter: {
-      card: post.cover ? "summary_large_image" : "summary",
+      url: canonical,
+      siteName: "Sushank Ghimire",
       title: post.title,
       description: post.description,
-      ...(post.cover ? { images: [post.cover] } : {}),
+      ...(publishedTime ? { publishedTime } : {}),
+      ...(modifiedTime ? { modifiedTime } : {}),
+      ...(post.tags?.length ? { tags: post.tags } : {}),
+      ...(coverImage ? { images: [{ url: coverImage }] } : {}),
+    },
+
+    twitter: {
+      card: coverImage ? "summary_large_image" : "summary",
+      title: post.title,
+      description: post.description,
+      ...(coverImage ? { images: [coverImage] } : {}),
     },
   };
 }
@@ -66,23 +84,70 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   const toc = getTableOfContents(post.content);
 
+  const posts = getAllPosts();
+  const index = posts.findIndex((p) => p.slug === slug);
+  const newer = index > 0 ? posts[index - 1] : undefined;
+  const older = index < posts.length - 1 ? posts[index + 1] : undefined;
+
+  const articleUrl = `${SITE_URL}${getPostUrl(post.slug)}`;
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${articleUrl}#article`,
+    url: articleUrl,
+    headline: post.title,
+    description: post.description,
+    ...(post.cover
+      ? { image: [new URL(post.cover, SITE_URL).toString()] }
+      : {}),
+    datePublished: formatBlogDate(post.date),
+    dateModified: formatBlogDate(post.updatedAt ?? post.date),
+    author: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: "Sushank Ghimire",
+    },
+    publisher: {
+      "@id": `${SITE_URL}/#person`,
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    inLanguage: "en",
+  };
+
   return (
-    <ArticleLayout
-      title={post.title}
-      description={post.description}
-      date={post.date}
-      updatedAt={post.updatedAt}
-      category={post.category}
-      readingTime={post.readingTime}
-      tags={post.tags}
-      toc={toc}
-      cover={post.cover}
-    >
-      <MDXRemote
-        source={post.content}
-        options={{ mdxOptions }}
-        components={mdxComponents}
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
+        }}
       />
-    </ArticleLayout>
+      <ArticleLayout
+        title={post.title}
+        description={post.description}
+        date={post.date}
+        updatedAt={post.updatedAt}
+        category={post.category}
+        readingTime={post.readingTime}
+        tags={post.tags}
+        toc={toc}
+        cover={post.cover}
+        newer={newer && { slug: newer.slug, title: newer.title }}
+        older={older && { slug: older.slug, title: older.title }}
+      >
+        <MDXRemote
+          source={post.content}
+          options={{ mdxOptions }}
+          components={mdxComponents}
+        />
+      </ArticleLayout>
+    </>
   );
 }

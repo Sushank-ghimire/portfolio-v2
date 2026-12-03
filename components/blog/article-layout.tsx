@@ -7,6 +7,8 @@ import { ArticleToc, MobileToc } from "./article-toc";
 import { ReadingProgress } from "./reading-progress";
 import { TocItem } from "./toc";
 import Image from "next/image";
+import { ArticleFooter } from "./article-footer";
+import { ListenButton } from "./listen-button";
 
 interface ArticleLayoutProps {
   title: string;
@@ -19,6 +21,8 @@ interface ArticleLayoutProps {
   toc: TocItem[];
   cover?: string;
   children: ReactNode;
+  newer?: { slug: string; title: string };
+  older?: { slug: string; title: string };
 }
 
 export function ArticleLayout({
@@ -31,6 +35,8 @@ export function ArticleLayout({
   tags,
   toc,
   cover,
+  newer,
+  older,
   children,
 }: ArticleLayoutProps) {
   const wasUpdated = updatedAt && updatedAt !== date;
@@ -109,6 +115,7 @@ export function ArticleLayout({
               ))}
             </ul>
           )}
+          <ListenButton targetId="article-body" />
         </header>
 
         <div className="grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,760px)_240px] xl:justify-between">
@@ -122,20 +129,7 @@ export function ArticleLayout({
           <ArticleToc items={toc} />
         </div>
 
-        <footer className="mt-20 border-t border-blog-divider pt-8">
-          <Link
-            href="/blog"
-            className="group inline-flex items-center gap-2 text-sm text-blog-meta transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          >
-            <span
-              aria-hidden="true"
-              className="transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none"
-            >
-              ←
-            </span>
-            Back to all articles
-          </Link>
-        </footer>
+        <ArticleFooter newer={newer} older={older} />
       </main>
     </>
   );

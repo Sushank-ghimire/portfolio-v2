@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import MascotAction from "./mascot-action";
 
 export default function Footer() {
@@ -27,15 +25,6 @@ export default function Footer() {
         <p className="text-muted-dark">
           © {new Date().getFullYear()} Sushank Ghimire. All rights reserved.
         </p>
-
-        <nav aria-label="Footer">
-          <Link
-            href="/blog"
-            className="rounded-md text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-          >
-            Read the blog
-          </Link>
-        </nav>
       </div>
 
       <MascotAction />
