@@ -1,17 +1,17 @@
 "use client";
 
-import { StandardPortfolio } from "./standard-portfolio";
+import type { ReactNode } from "react";
 import { DeveloperPortfolio } from "@/components/desktop/developer-portfolio";
 import { useDesktopStore } from "@/store/desktop-store";
 
-export function PortfolioMode() {
+export function PortfolioMode({ standard }: { standard: ReactNode }) {
   const isDeveloperMode = useDesktopStore((state) => state.isDeveloperMode);
 
   if (isDeveloperMode) {
     return (
       <div
-        key={"developer"}
-        data-mode={"developer"}
+        key="developer"
+        data-mode="developer"
         className="mode-enter min-h-screen"
       >
         <DeveloperPortfolio />
@@ -19,5 +19,5 @@ export function PortfolioMode() {
     );
   }
 
-  return <StandardPortfolio />;
+  return <>{standard}</>;
 }
