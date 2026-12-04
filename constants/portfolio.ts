@@ -42,7 +42,7 @@ export const projects: Project[] = [
     title: "Januka Saving",
     description:
       "A professional website built for Januka Saving to present its services, information, and online presence in a clear and accessible way.",
-    image: "/projects/januka-saving.png",
+    image: "/projects/januka-saving.webp",
     href: "https://janukasaving.com",
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
   },
@@ -50,7 +50,7 @@ export const projects: Project[] = [
     title: "IT Companies Nepal",
     description:
       "A directory of IT companies in Nepal where you can explore company details, services, locations, contact information, and other useful information in one place.",
-    image: "/projects/it-companies-nepal.png",
+    image: "/projects/it-companies-nepal.webp",
     href: "https://itcompaniesnepal.ghimiresushank.com.np",
     technologies: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
   },
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     title: "URL Shortener",
     description:
       "A full-stack URL shortener where users can create and manage short links with authentication, backed by a Go API and PostgreSQL database.",
-    image: "/projects/url-shortener.png",
+    image: "/projects/url-shortener.webp",
     href: "https://github.com/Sushank-ghimire/url-shortener",
     technologies: ["Next.js", "TypeScript", "Go", "Gin", "PostgreSQL", "JWT"],
   },
@@ -82,7 +82,7 @@ export const projects: Project[] = [
     title: "Academic Front Page Generator",
     description:
       "A small web app that makes it easier to create front pages for academic reports and assignments by filling in the required details and generating a ready-to-use page.",
-    image: "/projects/academic.png",
+    image: "/projects/academic.webp",
     href: "https://academic.ghimiresushank.com.np",
     technologies: ["Next.js", "TypeScript", "Tailwind CSS", "PDFX"],
   },

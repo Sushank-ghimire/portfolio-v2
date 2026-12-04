@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getAllPosts } from "@/lib/blog/posts";
 import { Writing } from "./writing/writing-list";
 import { SectionHeading } from "./section-heading";
@@ -22,7 +23,7 @@ export function WritingSection() {
       </div>
 
       <div className="flex flex-row gap-2 pt-6">
-        <a
+        <Link
           href="/blog"
           className="
             group
@@ -46,7 +47,7 @@ export function WritingSection() {
           >
             ↗
           </span>
-        </a>
+        </Link>
       </div>
     </section>
   );
