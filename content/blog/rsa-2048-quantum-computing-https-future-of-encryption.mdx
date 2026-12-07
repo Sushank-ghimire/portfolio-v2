@@ -1,0 +1,751 @@
+---
+title: "Is RSA-2048 Approaching Its End? Quantum Computing, HTTPS, and the Future of Encryption"
+description: "A deep investigation into RSA-2048, quantum computing, post-quantum cryptography, HTTPS security, the Riemann Hypothesis, and the future of internet encryption."
+date: "2026-12-07"
+category: "Research"
+tags:
+  - Cybersecurity
+  - Quantum Computing
+  - Cryptography
+  - HTTPS
+  - RSA
+  - Post-Quantum Cryptography
+  - Mathematics
+  - Riemann Hypothesis
+cover: "/images/blog/rsa-2048-quantum-computing-https-future-of-encryption.webp"
+published: true
+---
+
+> **Reference date: 5 December 2026.** This story changed several times between 29 November and 4 December, and it may have changed again by the time you read this. Every current-event claim below is tied to a source in the [reference list](#references-and-further-reading), and I label claims as official, preprint, reported, or unverified.
+
+## A Note on Sources and AI Disclosure
+
+I used Claude, an AI model developed by Anthropic, to assist with researching and drafting this article. Since Anthropic is also a central player in the story discussed here, I believe it's important to be transparent about that.
+
+I've tried to verify claims using primary research papers and independent sources, distinguishing documented findings from company claims and speculation. I encourage readers to check the original sources and form their own conclusions.
+
+I use five labels throughout:
+
+| Label | Meaning |
+| --- | --- |
+| **Official** | A statement published by a government agency or standards body |
+| **Company statement** | A vendor describing its own product or research |
+| **Preprint** | A technical paper that has not completed peer review |
+| **Reported** | Claimed by journalists or analysts, not independently checked by me |
+| **Unverified** | Rumour, social media, or second-hand claims |
+
+## Introduction: The Encryption Crisis Nobody Can Ignore
+
+On Sunday, 29 November 2026, Elon Musk replied to a social media post claiming that a frontier AI lab might have cracked 2048-bit RSA, the algorithm associated with much of online banking. According to [Fortune](https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/), his whole contribution was a remark that he had heard it from a few people. By Monday's close, Palo Alto Networks was up 10.1 percent and Cloudflare 11.8 percent.
+
+That night, Anthropic published four theoretical papers. They were not about RSA at all. They were about lattices, the mathematics behind the *new* post-quantum standards meant to replace RSA.
+
+Then, on Thursday 3 December, the story escalated:
+
+- The NSA advised an immediate transition to post-quantum cryptography for national security systems.
+- NIST said it remained confident in its post-quantum standards, while promising a "more aggressive" timeline for retiring older algorithms.
+- Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle jointly backed faster migration.
+- Chrome announced it would stop trusting certificate authority keys that use ECDSA P-256 from 15 March 2027.
+- Bitcoin fell roughly 14 percent in three days.
+
+So is the internet's encryption collapsing? **No public evidence says so.** Is it fine to ignore all this? **Also no.** The accurate picture sits between those two headlines, and this article tries to map it: the mathematics, the engineering, the politics, and the markets.
+
+## Why Is Everyone Suddenly Talking About RSA-2048?
+
+Three separate threads got tangled together in one week.
+
+**Thread 1: the quantum threat, which is old but accelerating.** Shor's algorithm (1994) shows that a large, error-corrected quantum computer could break RSA and elliptic-curve cryptography. What has changed is the estimated cost. A 2019 estimate by Gidney and Ekerå put RSA-2048 at [20 million noisy qubits](https://arxiv.org/abs/1905.09749). In May 2025, Gidney lowered that to [under one million noisy qubits and under a week](https://arxiv.org/abs/2505.15917). Newer preprints go lower still, with caveats covered below.
+
+**Thread 2: AI doing cryptanalysis, which is new.** Anthropic says an unreleased Claude model discovered a quantum algorithm against structured lattice problems, and that AI models wrote the machine-checked formal proofs ([Hive Security summary](https://hivesecurity.gitlab.io/blog/anthropic-lattice-papers-ml-kem-margin-2026/)). Whatever you think of the hype, the idea that AI can now find real results in cryptanalysis changed how seriously people read government warnings.
+
+**Thread 3: a rumour mill with no details.** Before the papers appeared, cryptographers had been hinting for about a week that AI labs were sitting on major findings, and a newly formed group of 21 cryptographers, the [Cryptography Incident Review Group (CIRG)](https://cirg.org/statements/1/), had appeared. Fortune reports that Anthropic first shared its results with some CIRG members on 16 November. A week of silence plus a famous retweet-style reply turned technical hints into a market event.
+
+The word "RSA" travelled furthest because it is the most famous encryption algorithm. But RSA turned out to be the wrong target of the rumour.
+
+## Is RSA-2048 Actually Broken?
+
+**Short answer: no public evidence says RSA-2048 has been broken, by quantum computers, AI, or anything else.**
+
+Here is the evidence, sorted by how much weight it deserves.
+
+| Claim | Status | What the evidence says |
+| --- | --- | --- |
+| A quantum computer has factored RSA-2048 | **No evidence** | The largest numbers factored with Shor's algorithm on real hardware are tiny (15 and 21, per [PostQuantum.com](https://postquantum.com/quantum-security-reference/what-is-shors-algorithm/)) |
+| A frontier AI lab cracked RSA-2048 | **Unverified rumour** | Early reporting quoted UCL's Steven Murdoch saying the result looked like it was not about RSA, and the papers were about lattices ([Fortune](https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/)) |
+| Anthropic found a theoretical quantum attack on ML-KEM and ML-DSA math | **Company statement, early independent review** | CIRG says the attack needs vastly more computation than the best previous attacks, and calls its scale "galactic" |
+| Government says there is no immediate threat | **Official** | The [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) says recent advances do not present an immediate, widespread threat to current cryptography |
+| NSA wants an immediate transition anyway | **Official** | [NSA press release](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), 3 December |
+| 256-bit elliptic curves (P-256, Ed25519) were weakened by a secret finding | **Unverified** | Inferred from what NSA's checklist leaves out; see below |
+
+### The elliptic-curve mystery
+
+The most interesting claim is also the least verified. Commentary by cryptographer Filippo Valsorda, [quoted on Schneier's blog](https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html), notes that an NSA priority checklist tells operators to look for elliptic curves other than P-384 and P-521 and for EdDSA. That implicates P-256, X25519 and Ed25519, but does *not* mention RSA. Bruce Schneier added that he had heard second-hand that P-256 was "broken" in the cryptographer's sense (weaker than expected, not necessarily exploitable), while saying he did not know the details.
+
+There are strong reasons for caution:
+
+- Commenters on that post point out that CNSA 1.0, the older NSA suite, already specified P-384 years ago, so P-256's absence from a list is not new by itself.
+- Google's own announcement of its Chrome change [does not claim P-256 is broken](https://blog.google/security/keeping-https-connections-safe-in-chrome/), according to independent write-ups. It cites "increased urgency" for post-quantum migration.
+- Rumour about *why* the NSA wrote what it wrote is not evidence of a break.
+
+What can be said is narrow: an official checklist and a dated browser policy both single out 256-bit curves, no public technical explanation exists, and anyone who tells you the cause is settled is guessing. If a real break exists, expect details to surface. If not, the 2027 Chrome change is still a reasonable hardening step.
+
+### What RSA-2048 would need to survive
+
+Classical factoring has not threatened RSA-2048 either. The long-standing public classical record is RSA-250, an 829-bit number, factored in 2020. One secondary source reports a September 2026 factoring of an 862-bit number using a GPU-accelerated number field sieve, which I could not confirm from a primary source. Even if true, the gap from 862 to 2048 bits is enormous: the best known classical sieve is sub-exponential, but its cost still climbs steeply with every added bit.
+
+## How HTTPS Protects the Internet
+
+To judge what quantum computing threatens, you need to know what HTTPS actually does. It does three separate jobs, and each uses different cryptography.
+
+**HTTP** sends text in the clear, so anyone on the path can read or alter it. **HTTPS** is HTTP wrapped inside **TLS** (Transport Layer Security), which provides confidentiality, integrity and authentication.
+
+### The TLS 1.3 handshake as a conversation
+
+Imagine your browser meeting a server for the first time:
+
+1. *Browser:* "Hello. These are the key-exchange methods and ciphers I speak, and here is my half of a secret."
+2. *Server:* "Hello. We'll use this method. Here is my half of the secret."
+3. Both sides now compute the same shared key, without ever sending it.
+4. *Server (already encrypted):* "Here is my certificate, and here is a signature proving I own its private key."
+5. *Browser:* checks the certificate chain up to a trusted root, then both switch to fast symmetric encryption.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant S as Server
+    B->>S: ClientHello with key shares X25519MLKEM768 and X25519
+    S->>B: ServerHello with its key share
+    Note over B,S: Both sides derive the same session keys
+    S->>B: Encrypted Certificate and CertificateVerify signature
+    S->>B: Encrypted Finished
+    B->>S: Encrypted Finished
+    Note over B,S: Application data now flows under AES-GCM or ChaCha20-Poly1305
+```
+
+### Three jobs, three kinds of cryptography
+
+| Job | What it protects | Typical algorithms today | Quantum status |
+| --- | --- | --- | --- |
+| **Key exchange** | Agreeing on a secret over a public channel | ECDHE (X25519), now hybrid X25519MLKEM768 | Classical versions vulnerable to Shor; hybrid versions are the migration path |
+| **Authentication** | Proving the server is who it claims | Certificates signed with RSA, ECDSA, or Ed25519 | Vulnerable to Shor, but only matters at the moment of authentication |
+| **Bulk encryption** | Encrypting the actual web traffic | AES-GCM, ChaCha20-Poly1305 | Grover's algorithm gives only a quadratic speedup, so 256-bit keys remain comfortable |
+
+Three clarifications matter:
+
+- **RSA encryption, RSA signatures, and RSA key transport are different functions.** TLS 1.3 removed RSA key transport entirely and requires ephemeral key exchange. Today, RSA in HTTPS is mostly used for *signatures* inside certificates.
+- **ECDSA and EdDSA** (Ed25519) are signature schemes; **ECDHE and X25519** are key-exchange schemes. They share elliptic-curve mathematics, so Shor's algorithm threatens both.
+- **X.509 certificates** are the data format that binds a public key to a domain name, signed by a **Certificate Authority (CA)**. Browsers ship with a limited set of trusted roots and follow signature chains from them down to your site.
+
+### Why "harvest now, decrypt later" targets key exchange first
+
+An attacker who records encrypted traffic today can store it and attempt decryption years later, if a quantum computer ever recovers the session key from the recorded handshake. That makes **key exchange** urgent *now*. Forging a certificate signature, by contrast, only helps an attacker who already has a quantum computer *at the time of the connection*; you cannot go back and impersonate a server in the past. This is why the web moved key exchange first and is moving authentication second.
+
+### Why upgrading your SSL certificate does not make your site quantum-resistant
+
+A certificate only addresses authentication. Whether the *session* is quantum-safe depends on the negotiated key-exchange group, which both the browser and your server (or your CDN) must support. And HTTPS to your visitors is only one connection. The leg from your CDN to your origin, your database links, email transport, SSH, and VPNs are separate. Buying a "quantum-safe certificate" from a vendor does not secure any of them.
+
+## The Mathematics Behind RSA
+
+RSA looks like magic until you see it with small numbers. It rests on one asymmetry: **multiplying two primes is easy, but recovering them from the product is hard.**
+
+A **prime** has exactly two divisors, 1 and itself (2, 3, 5, 7, 11...). A **composite** has more (15 = 3 × 5). Every integer above 1 factors into primes in exactly one way, and that uniqueness is what RSA leans on. **Integer factorization** means going from the product back to the primes. Think of it as trying to reverse a multiplication when the answer has 617 digits.
+
+### RSA key generation in six steps
+
+1. Pick two large primes $p$ and $q$.
+2. Compute the modulus $n = pq$.
+3. Compute Euler's totient $\varphi(n) = (p-1)(q-1)$, which counts the numbers below $n$ that share no factor with it.
+4. Pick a public exponent $e$ coprime to $\varphi(n)$. The common choice is $65537$.
+5. Compute the private exponent $d$ so that $ed$ is congruent to 1 modulo $\varphi(n)$.
+6. Publish $(n, e)$. Keep $d$ secret, and discard $p$ and $q$ after use or protect them like $d$.
+
+Encryption and decryption use **modular arithmetic**, which is clock arithmetic: remainders after division.
+
+$$
+c \equiv m^e \pmod n, \qquad m \equiv c^d \pmod n
+$$
+
+Here $m$ is the message (as a number below $n$) and $c$ is the ciphertext. Decryption works because of Euler's theorem: raising to the power $ed$ lands back on $m$.
+
+### A toy example
+
+Take $p = 61$ and $q = 53$. Then $n = 3233$ and $\varphi(n) = 60 \times 52 = 3120$. Choose $e = 17$. The inverse of 17 modulo 3120 is $d = 2753$, since $17 \times 2753 = 46801 = 15 \times 3120 + 1$. Encrypting $m = 65$ gives $c = 65^{17} \bmod 3233 = 2790$, and decrypting gives $2790^{2753} \bmod 3233 = 65$. You can reproduce all of this in [Lab 4](#lab-4-a-toy-rsa-in-python).
+
+This is **educational, not secure**. Anyone can factor 3233 by trial division in microseconds, then recompute $d$. Real RSA-2048 uses primes of roughly 1024 bits each, and real systems add padding (OAEP for encryption, PSS for signatures), because "textbook" RSA leaks structure.
+
+The "hard problem" is therefore: given only $n$ and $e$, find $d$. Knowing $p$ and $q$ makes that trivial; no known classical method avoids factoring in general.
+
+## Why Quantum Computers Change the Picture
+
+A common myth says a quantum computer "tries every answer at once." It does not. A quantum computer manipulates *amplitudes*, which behave like waves. A good quantum algorithm arranges for wrong answers to cancel each other out (destructive interference) and right answers to reinforce. That only works for problems with exploitable structure, which is why quantum computers are not magic brute-force machines.
+
+Two quantum algorithms matter for cryptography:
+
+| Algorithm | Attacks | Speedup | Consequence |
+| --- | --- | --- | --- |
+| **Shor** (1994) | Factoring and discrete logarithms, so RSA, Diffie-Hellman, and elliptic curves | Superpolynomial: from impractical to feasible | Public-key cryptography as deployed is broken *on a large enough machine* |
+| **Grover** (1996) | Unstructured search, such as guessing symmetric keys | Quadratic only | AES-256 stays comfortable; AES-128 loses margin in theory |
+
+So the quantum threat is mostly to **public-key** cryptography: key exchange and signatures. Symmetric encryption and hash functions mainly need larger parameters.
+
+## Shor's Algorithm Explained Without Advanced Physics
+
+Shor's insight is that factoring reduces to finding a **period**, and finding periods is something quantum interference does well.
+
+**Step 1 (classical).** Pick a random number $a$ coprime to $N$, the number you want to factor.
+
+**Step 2 (quantum).** Find the smallest $r$ such that $a^{r} \equiv 1 \pmod{N}$. This is the "order" or period of the sequence $a, a^2, a^3, \dots \bmod N$. A quantum Fourier transform extracts the period from the interference pattern, like reading a pitch from a sound wave.
+
+**Step 3 (classical).** If $r$ is even and $a^{r/2} \not\equiv -1 \pmod{N}$, then $\gcd(a^{r/2} \pm 1, N)$ usually gives non-trivial factors.
+
+A worked example with $N = 15$ and $a = 7$: the sequence $7^1, 7^2, 7^3, 7^4 \bmod 15$ is $7, 4, 13, 1$, so $r = 4$. Then $a^{r/2} = 49$, and $\gcd(48, 15) = 3$ and $\gcd(50, 15) = 5$. Done: $15 = 3 \times 5$.
+
+For small $N$ you can find $r$ by hand. For a 2048-bit $N$, the period is astronomically long, and no classical method finds it efficiently. Quantum interference is the shortcut.
+
+### What it would take, and what exists
+
+| Estimate | Year | Estimated resources (RSA-2048 unless noted) | Status |
+| --- | --- | --- | --- |
+| Gidney and Ekerå | 2019, published 2021 | About 20 million noisy qubits, 8 hours | [Peer-reviewed estimate](https://arxiv.org/abs/1905.09749) |
+| Gidney | 2025 | Under 1 million noisy qubits, under a week | [Preprint](https://arxiv.org/abs/2505.15917) |
+| Pinnacle architecture | 2026 | About 100,000 physical qubits using quantum LDPC codes | [Preprint](https://arxiv.org/abs/2602.11457) |
+| Bluvstein et al. | 2026 | As few as 10,000 reconfigurable atomic qubits for cryptographically relevant Shor runs (check the paper for the exact target) | [Preprint](https://arxiv.org/abs/2603.28627) |
+
+Read this table as "the cost estimates keep falling," **not** as "such machines exist." These are theoretical resource estimates that assume error-correction architectures nobody has yet built at scale. On the hardware side, the largest numbers factored with Shor's algorithm on real devices remain 15 and 21 ([PostQuantum.com](https://postquantum.com/quantum-security-reference/what-is-shors-algorithm/)), and error-corrected logical qubit counts are in the tens (a [secondary report](https://postquantum.com/quantum-computing/quantum-computing-mathematicians/) cites 48 on one trapped-ion system), against the thousand-plus logical qubits and billions of error-free operations these attacks need.
+
+For elliptic curves the estimates are lower. A March 2026 paper involving Google Quantum AI [estimated fewer than 500,000 physical qubits](https://arxiv.org/abs/2603.28846) to attack curves like Bitcoin's secp256k1 under stated assumptions. That is one reason elliptic-curve systems are often considered the *easier* quantum target than RSA-2048.
+
+**Why theory does not equal attack:** an algorithm plus a resource estimate is a blueprint, not a machine. Policy treats it as risk management: you do not need certainty about when, only that long-lived secrets and slow migrations make waiting expensive.
+
+## The Riemann Hypothesis and the Mystery of the Primes
+
+Primes look random, but they have a smooth average pattern. Let $\pi(x)$ be the number of primes up to $x$. The **Prime Number Theorem** (proven in 1896) says $\pi(x)$ is roughly $x / \ln x$. So near a number of size $x$, about 1 in $\ln x$ integers is prime.
+
+The **Riemann zeta function** connects that statistical pattern to complex analysis. For a complex number $s$ whose real part exceeds 1:
+
+$$
+\zeta(s) = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \cdots
+$$
+
+Here $n$ runs over all positive integers, $p$ runs over primes, and $s$ is a complex variable. The equality of that sum and product is Euler's discovery, and it is the bridge: a sum over *all* integers equals a product over *primes*, so $\zeta$ encodes information about primes. Riemann showed that $\zeta$ extends to nearly all complex numbers, and studied where it equals zero.
+
+- **Trivial zeros** sit at $-2, -4, -6, \dots$
+- **Non-trivial zeros** sit in the "critical strip" where the real part of $s$ is between 0 and 1. The first is near $s = \tfrac{1}{2} + 14.1347\,i$.
+- The **Riemann Hypothesis (RH)** says every non-trivial zero lies exactly on the **critical line**, where the real part of $s$ is $\tfrac{1}{2}$.
+
+Why care? Each zero contributes a tiny oscillating correction to the prime count. RH is equivalent to saying those corrections are as small as possible, which gives the best possible error bound for the Prime Number Theorem:
+
+$$
+|\pi(x) - \operatorname{Li}(x)| = O(\sqrt{x}\ln x)
+$$
+
+Trillions of zeros have been checked numerically and all lie on the line, but a proof remains open. It is one of the [Clay Mathematics Institute's Millennium Prize Problems](https://www.claymath.org/millennium/riemann-hypothesis/). In my research I found no credible report that anyone has proved it, with or without AI.
+
+## Would Solving the Riemann Hypothesis Break RSA?
+
+**No. A proof of RH would not give an efficient way to factor RSA moduli.** Here is why the two problems are different.
+
+1. **They ask different questions.** RH describes how primes are distributed on average. RSA's security needs the hardness of one specific task: splitting a given composite number $n = pq$ into its two prime factors. Knowing that primes are spread regularly says nothing about which two primes multiplied to give your $n$.
+2. **Finding primes is already easy.** RSA key generation picks random odd numbers and tests them. Near $2^{1024}$, about 1 in $\ln(2^{1024}) \approx 710$ integers is prime (about 1 in 355 among odd ones), so a prime turns up after a few hundred tries. That density comes from the *unconditional* Prime Number Theorem, not from RH.
+3. **Primality testing and factoring are different problems.** Primality can be decided in polynomial time (the AKS algorithm, 2002, unconditional), and Miller-Rabin tests are fast in practice. A "composite" verdict reveals no factors. No known classical algorithm factors in polynomial time.
+4. **The Generalized Riemann Hypothesis (GRH) shows up in the *analysis* of number-theoretic algorithms.** For example, GRH makes Miller's primality test deterministic. Some rigorous running-time proofs have historically been conditional on GRH. Those are proofs about bounds, not new attacks, and the fastest practical factoring method, the number field sieve, is analysed with heuristics about how often numbers factor into small primes.
+5. **No deployed cryptographic standard I am aware of depends on RH.** RSA assumes factoring (strictly, the RSA problem) is hard, and the new standards assume lattice problems are hard.
+6. **The reverse is also true.** Disproving RH would not break RSA either.
+
+One honest caveat: a proof of RH would arrive with new mathematics, and new mathematics sometimes finds unexpected uses. That is speculation, not a known route. Do not confuse "AI solved hard maths" headlines with RH: the AI results in this week's news concern lattices, not the zeta function, and I found no verified link between RH and quantum cryptanalysis.
+
+## What Is Post-Quantum Cryptography?
+
+**Post-quantum cryptography (PQC)** means ordinary algorithms, running on ordinary computers, built on mathematical problems believed to be hard even for quantum computers. It is a change of lock, not of door: the protocols stay, and the mathematics inside them changes.
+
+Three terms get confused constantly:
+
+| Term | What it is | Needs special hardware? | Used for HTTPS today? |
+| --- | --- | --- | --- |
+| **Quantum computing** | Machines using quantum effects to compute; the *threat* to current public-key crypto | Yes | No |
+| **Post-quantum cryptography** | New classical algorithms resistant to quantum attack; the *defence* | No | Yes, hybrid key exchange |
+| **Quantum key distribution (QKD)** | Exchanging keys using quantum physics over dedicated links, such as fibre | Yes | No |
+
+QKD is not what NIST standardized, and it is not what your browser uses. As the security firm Trail of Bits argued, ["quantum" is unimportant to "post-quantum"](https://blog.trailofbits.com/2024/07/01/quantum-is-unimportant-to-post-quantum/): the point is the underlying math, not the physics.
+
+### Hybrid cryptography and cryptographic agility
+
+**Hybrid** key exchange runs a classical algorithm and a post-quantum algorithm side by side, then mixes both secrets. If either survives, the session stays safe. That is valuable precisely because post-quantum schemes are young. Cryptographer Soatok [put it this way](https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html): if X25519 is secure, the hybrid is secure, and if ML-KEM is secure, the hybrid is secure.
+
+**Cryptographic agility** is the engineering habit of being able to swap algorithms without redesigning your system: no hard-coded algorithm names, inventories of where cryptography is used, and configuration-driven policy. This week's events are the strongest argument for it yet.
+
+## Meet ML-KEM, ML-DSA, and SLH-DSA
+
+NIST published its first three post-quantum standards in August 2024:
+
+- **[FIPS 203: ML-KEM](https://csrc.nist.gov/pubs/fips/203/final)** (from CRYSTALS-Kyber) for key establishment.
+- **[FIPS 204: ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)** (from CRYSTALS-Dilithium) for digital signatures.
+- **[FIPS 205: SLH-DSA](https://csrc.nist.gov/pubs/fips/205/final)** (from SPHINCS+), a hash-based signature scheme.
+
+### Lattices in one analogy
+
+Lattice schemes rely on a problem called **Learning With Errors (LWE)**. Imagine a system of linear equations. Without noise, you solve it by elimination. Now add a small random error to every answer. The equations become a "noisy" puzzle with no known efficient solver, classical or quantum. ML-KEM and ML-DSA use *structured* versions (Module-LWE) because the extra algebraic structure shrinks keys and speeds things up.
+
+### What a KEM is
+
+A **Key Encapsulation Mechanism** has three operations: key generation, **encapsulation** (anyone with the public key produces a ciphertext and a fresh shared secret), and **decapsulation** (the private key holder recovers the same secret from the ciphertext). Unlike RSA key transport, where the sender picks a secret and encrypts it, a KEM *outputs* the secret. In TLS, ML-KEM keys are ephemeral, generated fresh for each handshake.
+
+### Comparison
+
+| Algorithm | Job | Quantum-vulnerable? | Public key | Signature or ciphertext |
+| --- | --- | --- | --- | --- |
+| RSA-2048 | Signatures, legacy key transport | Yes (Shor) | 256 bytes (modulus) | 256 bytes |
+| ECDSA P-256 | Signatures | Yes (Shor) | 64 bytes | 64 bytes |
+| Ed25519 / X25519 | Signatures / key exchange | Yes (Shor) | 32 bytes | 64 bytes (Ed25519) |
+| ML-KEM-768 | Key encapsulation | No known practical attack | 1,184 bytes | 1,088-byte ciphertext |
+| ML-DSA-44 / ML-DSA-65 | Signatures | No known practical attack | 1,312 / 1,952 bytes | 2,420 / 3,309 bytes |
+| SLH-DSA-128s | Signatures | No (relies only on hash security) | 32 bytes | 7,856 bytes |
+
+Sizes come from the FIPS documents; verify against them before building anything that depends on the exact numbers. The trade-off is clear: post-quantum keys and signatures are much larger than elliptic-curve ones, and SLH-DSA buys conservative security with big signatures.
+
+### What Anthropic's papers do and do not change
+
+Per [reporting on the papers](https://thehackernews.com/2026/12/anthropics-ai-discovers-new-attack-on.html) and CIRG's assessment, the new quantum algorithm attacks structured lattices faster than previous methods *as parameters grow*, but at ML-KEM and ML-DSA's real parameter sizes it costs far more than existing attacks. One analysis notes the standards keep the ring degree fixed at 256 and raise security by increasing rank, where the attack is weakest. One cited figure puts the cost against the smallest parameter set beyond $2^{1000}$ quantum operations. No classical improvement was found.
+
+But Anthropic itself says the results "lower our long-term confidence in structured lattices," and CIRG expects the attack to be improved. Their advice is the sensible kind of insurance: keep migrating, use the highest security level you can afford, combine schemes built on different mathematics, stay agile, and ask NIST to standardize additional, diverse algorithms. That is another reason hash-based SLH-DSA and backup schemes such as the code-based HQC matter.
+
+## What Actually Changes in HTTPS and TLS?
+
+```mermaid
+flowchart LR
+    A["Key exchange"] --> A1["X25519 yesterday"] --> A2["Hybrid X25519MLKEM768 today"]
+    B["Authentication"] --> B1["RSA or ECDSA certificates today"] --> B2["Merkle Tree Certificates, planned"]
+    C["Bulk encryption"] --> C1["AES-256 or ChaCha20, no change needed"]
+```
+
+**Key exchange: already largely deployed.** [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024) (August 2026) standardizes hybrid groups including X25519MLKEM768. Its client key share is 1,216 bytes instead of X25519's 32, which is the main handshake-size cost. Chrome, Edge and recent Firefox negotiate it automatically, and Apple's 26-series operating systems offer it by default ([Apple](https://support.apple.com/en-my/122756)).
+
+**Authentication: the hard part.** Post-quantum signatures are big, and a certificate chain contains several signatures plus transparency-log proofs. Google's answer is **Merkle Tree Certificates (MTCs)**: a CA signs a record covering many certificates, and the browser verifies a compact proof. Chrome has said it [has no immediate plan to add traditional post-quantum X.509 certificates](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/) to its root store, and the IETF PLANTS working group is developing MTCs.
+
+**Performance and compatibility.** A larger ClientHello can spill across network packets, which older middleboxes, load balancers and embedded devices may handle poorly. Test legacy clients; hybrid negotiation is designed to fall back to classical when a peer lacks support, but that fallback means *no* post-quantum protection for that connection.
+
+## Hands-On Labs
+
+All labs are reproducible except where marked. Run them only against systems you own or public test targets.
+
+### Lab 1: Generate an RSA-2048 key
+
+```bash
+# Generate a 2048-bit RSA private key. The file also contains the primes p and q.
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private-key.pem
+chmod 600 private-key.pem        # restrict access; this file is the secret
+
+# Extract the public key (n and e only)
+openssl pkey -in private-key.pem -pubout -out public-key.pem
+
+# Inspect the public key: size, modulus n, public exponent e
+openssl pkey -in public-key.pem -pubin -text -noout
+
+# Inspect the private key header (shows "2 primes")
+openssl pkey -in private-key.pem -text -noout | head -n 3
+```
+
+- **Tool and prerequisites:** OpenSSL 3.x.
+- **Does:** creates a key pair and prints its fields.
+- **Expect:** `Public-Key: (2048 bit)`, a long hex `Modulus`, and `Exponent: 65537 (0x10001)`.
+- **Security:** the private key is unencrypted here; add a passphrase or use a secrets manager for real keys.
+- **Limits:** this is a *practice* key. RSA-2048 is secure against classical attackers today, but not against a future large quantum computer.
+
+### Lab 2: Inspect a website's TLS session
+
+```bash
+# Connect, print a summary, and exit (</dev/null closes stdin)
+openssl s_client -connect example.com:443 -servername example.com -brief </dev/null
+```
+
+- **Tool and prerequisites:** OpenSSL; internet access.
+- **Does:** performs a handshake and reports the negotiated TLS version, cipher suite, and certificate verification result.
+- **Expect:** lines such as `Protocol version: TLSv1.3`, `Ciphersuite: TLS_AES_256_GCM_SHA384` (or another AES-GCM / ChaCha20 suite), and `Verification: OK`. Exact fields vary by OpenSSL version; newer builds also print the negotiated key-exchange group.
+- **Security:** `-servername` sets SNI so you receive the right certificate. A verification failure means *do not trust the connection*.
+- **Limits:** shows only what *your client* negotiates. A server may behave differently for other clients.
+
+### Lab 3: Inspect a certificate, and check your chain for P-256 CA keys
+
+```bash
+# Save the server's certificate, then print every field
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -out certificate.pem
+openssl x509 -in certificate.pem -text -noout
+```
+
+Fields to read:
+
+- **Signature Algorithm:** how the *issuer* signed this certificate (for example `ecdsa-with-SHA384` or `sha256WithRSAEncryption`). This is the authentication algorithm exposed to quantum risk.
+- **Public Key Algorithm:** the key *inside* the certificate (`rsaEncryption` with 2048 bits, or `id-ecPublicKey` with a curve such as `prime256v1`).
+- **Validity:** `Not Before` and `Not After`. Short-lived certificates make algorithm changes faster to roll out.
+
+**Bonus: check the CA keys in your chain** (relevant to Chrome's 15 March 2027 change):
+
+```bash
+HOST=example.com
+# Split the chain the server sends into chain-1.pem (leaf), chain-2.pem, ...
+openssl s_client -connect "$HOST:443" -servername "$HOST" -showcerts </dev/null 2>/dev/null \
+  | awk '/-----BEGIN CERTIFICATE-----/{n++} n>0{print > ("chain-" n ".pem")}'
+
+for f in chain-*.pem; do
+  echo "== $f"
+  openssl x509 -in "$f" -noout -subject
+  openssl x509 -in "$f" -noout -text | grep -E "Public-Key|ASN1 OID|NIST CURVE"
+done
+```
+
+- **Expect:** for each certificate, either `Public-Key: (2048 bit)` (RSA) or an `ASN1 OID` such as `prime256v1` (P-256) or `secp384r1` (P-384).
+- **Security:** Chrome's rule targets the **CA** keys (intermediates and roots), not your own leaf key. Your leaf using P-256 is not the problem.
+- **Limits:** servers usually do not send the root, so check your CA's published hierarchy too. This is a quick audit, not a full compliance check.
+
+### Lab 4: A toy RSA in Python
+
+```python
+# toy_rsa.py - Python 3.8+, no dependencies. EDUCATIONAL ONLY, NOT SECURE.
+p, q = 61, 53                 # two tiny primes (real RSA uses ~1024-bit primes)
+n = p * q                     # modulus: 3233
+phi = (p - 1) * (q - 1)       # Euler's totient: 3120
+e = 17                        # public exponent, coprime with phi
+d = pow(e, -1, phi)           # private exponent = modular inverse of e mod phi
+
+m = 65                        # message: must be smaller than n
+c = pow(m, e, n)              # encrypt: c = m^e mod n
+back = pow(c, d, n)           # decrypt: m = c^d mod n
+
+print(f"n={n} phi={phi} e={e} d={d}")
+print(f"ciphertext={c} decrypted={back}")
+
+# Why this is broken: factoring tiny n is instant, so an attacker recovers d.
+def factor(n):
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return i, n // i
+
+print("attacker factors n into", factor(n))
+```
+
+- **Expect:** `n=3233 phi=3120 e=17 d=2753`, then `ciphertext=2790 decrypted=65`, then `attacker factors n into (53, 61)`.
+- **Security:** never use this. It has no padding, tiny primes, and no randomness.
+- **Limits:** illustrates the algebra only. For real work use a vetted library.
+
+### Lab 5: Quantum-resistant key exchange with OpenSSL 3.5+
+
+```bash
+openssl version                     # must be 3.5.0 or newer
+openssl list -kem-algorithms        # should list ML-KEM-512/768/1024 and hybrid groups
+
+# Part A: raw ML-KEM-768 encapsulation and decapsulation
+openssl genpkey -algorithm ML-KEM-768 -out mlkem-private.pem
+openssl pkey -in mlkem-private.pem -pubout -out mlkem-public.pem
+openssl pkeyutl -encap -pubin -inkey mlkem-public.pem -out ciphertext.bin -secret secret-sender.bin
+openssl pkeyutl -decap -inkey mlkem-private.pem -in ciphertext.bin -secret secret-receiver.bin
+cmp secret-sender.bin secret-receiver.bin && echo "shared secrets match"
+ls -l ciphertext.bin secret-sender.bin
+
+# Part B: a real hybrid TLS 1.3 handshake, versus a classical-only one
+openssl s_client -connect cloudflare.com:443 -servername cloudflare.com \
+  -groups X25519MLKEM768 </dev/null 2>&1 | grep -E "Negotiated TLS1.3 group|Cipher is"
+openssl s_client -connect cloudflare.com:443 -servername cloudflare.com \
+  -groups X25519 </dev/null 2>&1 | grep -E "Negotiated TLS1.3 group|Cipher is"
+```
+
+- **Prerequisites:** OpenSSL 3.5 or later. Many distributions still ship 3.0 (for example Ubuntu 24.04), so use a container or a newer build. Run `openssl pkeyutl -help` to confirm the `-encap`, `-decap` and `-secret` options on your build; flag names can differ across versions.
+- **Does:** Part A performs a KEM round trip. Part B asks the server to use the hybrid group, then a classical one, so you can compare.
+- **Expect:** `shared secrets match`; a 1,088-byte ciphertext and 32-byte secrets; and `Negotiated TLS1.3 group: X25519MLKEM768` in the first handshake versus `X25519` in the second. Cloudflare [states it enables hybrid key agreement on all domains it serves](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/).
+- **How hybrid works:** both shared secrets are concatenated and fed into the TLS key schedule (RFC 10024), so an attacker must break both.
+- **Security:** this protects the *key exchange*. It does **not** make an RSA certificate quantum-resistant, and an RSA-configured server does not automatically become quantum-safe just by running this client.
+- **Limits:** Part A is a demonstration of the primitive, not a protocol. Do not build your own protocol from it.
+
+### Lab 6: Inspect and configure TLS in Node.js
+
+```js
+// tls-inspect.mjs - Node.js 22.20+ or 24.5+, no npm packages
+import tls from "node:tls";
+
+const host = process.argv[2] ?? "example.com";
+console.log("Node", process.version, "| bundled OpenSSL", process.versions.openssl);
+
+function probe(label, extra = {}) {
+  return new Promise((resolve) => {
+    const socket = tls.connect(
+      { host, port: 443, servername: host, minVersion: "TLSv1.2", ...extra },
+      () => {
+        const cert = socket.getPeerCertificate();
+        console.log(`[${label}] protocol=${socket.getProtocol()} cipher=${socket.getCipher().name}`);
+        console.log(`[${label}] leaf key=${cert.asn1Curve ?? cert.bits + "-bit RSA"} valid_to=${cert.valid_to} trusted=${socket.authorized}`);
+        socket.end();
+        resolve();
+      }
+    );
+    socket.on("error", (err) => { console.log(`[${label}] failed: ${err.code ?? err.message}`); resolve(); });
+  });
+}
+
+await probe("default groups");                                   // whatever your Node build prefers
+await probe("hybrid only", { ecdhCurve: "X25519MLKEM768" });     // fails if the server lacks it
+await probe("classical only", { ecdhCurve: "X25519" });
+```
+
+A server-side sketch that shows the two *separate* knobs:
+
+```js
+import https from "node:https";
+import fs from "node:fs";
+
+https.createServer({
+  key: fs.readFileSync("server.key"),
+  cert: fs.readFileSync("fullchain.pem"),   // the certificate decides AUTHENTICATION
+  minVersion: "TLSv1.3",                    // protocol-version policy
+  ecdhCurve: "X25519MLKEM768:X25519",       // key-exchange group policy, PQ hybrid preferred
+}, (req, res) => res.end("ok")).listen(8443);
+```
+
+- **Prerequisites:** Node.js 22.20 or newer, or 24.5 or newer. [Cloudflare's support matrix](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/) lists hybrid key agreement as default from those versions; Node 20 bundles OpenSSL 3.0 and cannot negotiate it ([DEV Community test](https://dev.to/daan_acohen/is-your-nodejs-app-quantum-safe-tracing-pqc-in-tls-connections-10b8)).
+- **Expect:** all three probes succeed against a hybrid-capable server; "hybrid only" fails against one that lacks support. If the first line prints OpenSSL 3.0.x, you have no hybrid support.
+- **Key distinction:** `minVersion` controls the **protocol version**, `ecdhCurve` controls **key-exchange groups** (where post-quantum hybrids live), and the **certificate** you load controls authentication. Setting one does not change the others.
+- **Limits:** Node's stable API does not report the negotiated group directly. Confirm it with `openssl s_client`, Wireshark, or a third-party tool such as `pqc-tracer` (Linux only).
+
+## The Bitcoin and Cryptocurrency Problem
+
+Bitcoin is where the week's fear hit hardest, and where the confusion runs deepest.
+
+**Bitcoin does not encrypt your coins.** It uses digital *signatures* (ECDSA and Schnorr on the secp256k1 curve) to prove you are allowed to spend. There is nothing to "decrypt." The quantum risk is that someone derives your private key from your public key and signs a theft transaction first.
+
+That makes Bitcoin's threat different from HTTPS's:
+
+| | HTTPS | Bitcoin |
+| --- | --- | --- |
+| What is attacked | Recorded session keys (confidentiality) | Signatures authorizing spends |
+| Attack timing | Passive: record now, decrypt later | Active: needs a quantum machine to attack a live or exposed key |
+| Curve in question | X25519 / P-256 and similar | secp256k1, a different curve |
+| Upgrade path | Vendors ship new software; CDNs flip a switch | Requires network-wide agreement, and holders must move coins |
+
+Exposure also varies by address type. Coins held at addresses whose public key is already visible on the blockchain are more exposed than coins at addresses that reveal the key only when spent, and key reuse makes things worse. The March 2026 [resource-estimate paper](https://arxiv.org/abs/2603.28846) is the source of the widely quoted figure of under 500,000 physical qubits, which news coverage ([CoinDesk](https://www.coindesk.com/markets/2026/12/03/u-s-government-urges-faster-move-to-quantum-resistant-encryption-bitcoin-crashes-to-usd52-000)) describes as deriving a key from an exposed public key in minutes under certain assumptions. It is an estimate, and no machine of that kind exists.
+
+Two further points. First, cryptographer Nadim Kobeissi described Anthropic's lattice results as significant but [unlikely to affect major cryptocurrencies](https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218) as deployed. Bitcoin and Ethereum rely on elliptic curves, not lattice schemes. Second, the *real* Bitcoin problem is governance: [Yahoo Finance notes](https://finance.yahoo.com/markets/crypto/article/bitcoins-quantum-scare-puts-investor-confidence-to-the-test-as-price-drops-below-50k-180519220.html) that upgrading a blockchain protocol is a thornier challenge than revamping online banking, since participants must agree on changes and holders must migrate coins. Quantum-resistant proposals such as BIP-360 exist, and a CoinDesk headline reports that Bitcoin Core developers promised proposals by the end of January 2027.
+
+A practical takeaway for holders: avoid address reuse. That advice is good hygiene regardless of quantum computing.
+
+## Why Governments and Big Tech Are Moving Now
+
+The December announcements did not come from nowhere. The policy runway was already laid:
+
+- **June 2026:** a U.S. executive order, [EO 14412](https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks), and OMB Memorandum M-26-15 set a five-phase migration programme running to 2035, according to the [Cloud Security Alliance's analysis](https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/).
+- **27 October 2026:** NIST finalized [IR 8547](https://csrc.nist.gov/pubs/ir/8547/final). Quantum-vulnerable public-key algorithms are deprecated after 2030 and disallowed under NIST standards after 2035. That includes RSA and elliptic curves at all key sizes.
+- **1-3 December 2026:** the NSA issued an [advisory on immediate actions](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF) and a press release. A [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) said recent advances are not an immediate, widespread threat but urged faster upgrades. NIST's [statement](https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security) said it remains confident in its post-quantum standards, urged organizations to accelerate, prioritizing high-risk systems, and said a revised, more aggressive deprecation timeline is coming.
+
+**Why the urgency, if there is no immediate threat?** Because migration is slow and harvest-now-decrypt-later is already possible. The NSA's release says adversaries are collecting encrypted data today. An algorithm migration across banks, governments and embedded devices takes years, so waiting for proof of a break means starting too late.
+
+**Why some experts are sceptical.** Critics argue the secrecy was counterproductive, with cryptographer Ben Recht calling the episode a scare campaign over "useless" theory papers, as [Fortune reported](https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/). Others suspect commercial motives, given that the companies urging migration also sell security or AI products. And the UK's former NCSC chief called Cloudflare's CEO's initial post irresponsible, noting existing UK guidance sets 2031 for the most urgent steps, per a [BBC report quoted by Schneier's commenters](https://www.bbc.co.uk/news/articles/cm9w9xrkqk5no). Those objections are worth weighing. Schneier's own view was that the panic was unwarranted but the substance was real and important.
+
+One more caveat on motive: some commenters note the NSA document was already due under the June executive order. I could not verify that reading, but it shows how much of this week's timing may be bureaucratic rather than reactive.
+
+## Is the Market Panicking or Preparing?
+
+Separate four things: **price moves** (data), **sentiment** (reported), **expert concern** (statements), and **forecasts** (speculation).
+
+**Price moves (reported market data):**
+
+- Cybersecurity stocks rallied on 30 November, with Palo Alto Networks up 10.1 percent and Cloudflare up 11.8 percent. Fortune notes other factors were in play, including a CrowdStrike revenue milestone and Anthropic's pending index inclusion, so the move cannot be pinned on the rumour alone. Fortune also reports that Anthropic's own shares closed up 15.86 percent that day, a fact worth keeping in mind given the conflict of interest I disclosed above.
+- Bitcoin fell about 14 percent over three days ending 4 December. [Al Jazeera](https://www.aljazeera.com/economy/2026/12/3/bitcoin-plunges-on-encryption-warnings) reported it down 13.7 percent to around \$51,500 on 3 December, and [Yahoo Finance](https://finance.yahoo.com/markets/crypto/article/bitcoins-quantum-scare-puts-investor-confidence-to-the-test-as-price-drops-below-50k-180519220.html) reported it breaking below \$49,000 the next day. Prices vary by source and time; check a live feed.
+
+**Sentiment and attribution:** [CoinShares](https://coinshares.com/insights/research-data/market-update-december-3rd-2026/) said the sell-off was driven in significant part by cryptographic worries, but that it came after several difficult weeks and that the reaction looked more dramatic than the evidence warranted. Neither the agencies nor the companies mentioned Bitcoin, according to [Babypips](https://www.babypips.com/news/headline-bitcoin-price-drop-december-2026-quantum-encryption-liquidations). So the honest statement is "markets *reacted to* the encryption news," not "quantum computers crashed Bitcoin."
+
+**Expert concern:** Charles Schwab's Jim Ferraioli argued investors should demand a "quantum risk premium," while also noting large holders bought the dip (Yahoo Finance). That is an analyst's argument, not an observed fact.
+
+**Real economic impact is mostly ahead of us**, in migration cost: inventorying cryptography, upgrading libraries and hardware, replacing devices that cannot be patched, and re-issuing certificates. It also creates demand for cryptographic inventory tools, key management, managed PKI, and consultants. I did not find reliable cost estimates, so I am not making any up.
+
+## What Does This Mean for Developers?
+
+Maturity matters here. A production deployment, a beta, and a roadmap slide are not equivalent.
+
+| Organization | What is reported | Maturity |
+| --- | --- | --- |
+| **Google / Chrome** | Hybrid X25519MLKEM768 on by default; announced distrust of P-256 CA keys from 15 March 2027; Merkle Tree Certificates planned with CA availability targeted early 2027 | Production, plus announced policy and roadmap ([blog](https://blog.google/security/keeping-https-connections-safe-in-chrome/)) |
+| **Cloudflare** | Hybrid key agreement on all domains it serves ([docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/)); building a post-quantum CA for MTCs (reported) | Production for key exchange; development for certificates |
+| **Apple** | iOS, macOS, iPadOS and visionOS 26 offer X25519MLKEM768 in TLS 1.3 by default ([Apple](https://support.apple.com/en-my/122756)) | Production |
+| **Microsoft** | ML-KEM and ML-DSA generally available in Windows 11 and Server 2025 from November 2025; TLS hybrid key exchange reported July 2026 ([summary](https://www.encryptionconsulting.com/microsoft-and-apple-advance-post-quantum-cryptography-support-in-upcoming-os-releases/)) | Production (secondary source) |
+| **AWS** | ML-KEM TLS on KMS, ACM and Secrets Manager since April 2025, opt-in through SDKs ([summary](https://anoni.net/en/articles/post-quantum/)) | Production, partly opt-in (secondary source) |
+| **OpenSSL** | 3.5 added ML-KEM, ML-DSA, SLH-DSA and default hybrid groups | Production |
+| **Mozilla and Let's Encrypt** | Recent Firefox negotiates hybrid; Let's Encrypt's chains are reported unaffected by the P-256 rule and it targets MTC availability around February 2027 | Production for Firefox; roadmap for MTCs (secondary sources) |
+| **IETF** | [RFC 10024](https://www.rfc-editor.org/rfc/rfc10024) for hybrid TLS groups; PLANTS working group for MTCs | Standard and work in progress |
+
+Cloudflare Radar publishes the live share of traffic using post-quantum key exchange ([Radar](https://radar.cloudflare.com/post-quantum)); third-party summaries put it above half of human traffic on Cloudflare in 2026, but check the source rather than trusting my paraphrase.
+
+**By role:**
+
+| Role | Do now | Can wait |
+| --- | --- | --- |
+| **Web / front-end developers** | Test across real browsers; remove hard-coded cipher or group lists | Rewriting application code |
+| **DevOps and sysadmins** | Upgrade to OpenSSL 3.5+ builds; enable hybrid groups; audit CA chains for P-256 before March 2027 | Replacing every certificate with a post-quantum one |
+| **Backend engineers** | Inventory crypto use (TLS, JWT signing, RSA-wrapped data keys, backups); avoid hard-coding algorithms | Migrating signatures that protect short-lived data |
+| **Security engineers** | Rank systems by how long the data must stay secret; build a crypto inventory; plan agility | Chasing unverified break claims |
+
+## What Does This Mean for Nepal?
+
+I looked for public information on the post-quantum readiness of Nepali banks, payment systems, government digital services and hosting providers and **found none**. I will not guess at the security status of any specific institution. What I can offer is reasoning from how the global system works.
+
+**Nepal does not need its own deadline, but it will inherit everyone else's.**
+
+- **Browsers set the pace for websites.** Chrome's 15 March 2027 change applies to any site that Chrome users visit, wherever it is hosted. A Nepali news site, a government portal or an online shop whose certificate chains to a P-256 CA key faces a warning page. Chains from Let's Encrypt are reported unaffected, while some Cloudflare, Google Trust Services, ZeroSSL and Sectigo chains are reported affected. Run Lab 3 against your own domain.
+- **Hosting choices matter.** Sites behind a CDN that already offers hybrid key exchange get post-quantum protection for visitors with modern browsers with no work. Sites on older servers (OpenSSL 3.0 or earlier) do not.
+- **Long-lived confidential data is exposed to harvest-now-decrypt-later anywhere.** Identity records, financial data and government archives deserve inventory and prioritization first, regardless of geography.
+- **Client requirements will flow down.** The CSA's analysis is titled ["Post-Quantum Deadlines Become Vendor Requirements"](https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/) for a reason: U.S. federal deadlines propagate into contracts. In [my earlier research on Nepal's tech job market](/blog/nepal-tech-job-market-2026), I noted that Nepali firms serve foreign clients in healthcare data, lending data and software outsourcing. Those clients may soon ask vendors for cryptographic inventories and migration plans.
+
+**Opportunities.** Nepali security professionals and developers can build skills in TLS and PKI operations, cryptographic inventory and auditing, certificate automation, and migration testing. These are services that international clients will pay for, can be delivered remotely, and do not require a research degree. Developers working for foreign clients should learn what "crypto agility" looks like in a codebase.
+
+## What Should Website Owners Do Today?
+
+**Do these:**
+
+1. **Do not panic and do not buy "quantum-safe SSL."** A certificate does not make a site quantum-safe.
+2. **Check your certificate chain** with Lab 3, or ask your host or CA whether any CA key in your chain uses ECDSA P-256. If yes, ask when they switch issuers. Automated renewal usually picks up new chains, but verify well before 15 March 2027.
+3. **Use a host or CDN that supports hybrid key exchange,** or update your server stack to OpenSSL 3.5 or newer.
+4. **Keep TLS 1.3 enabled** and old protocol versions disabled, and keep software patched.
+5. **List where you use cryptography:** TLS, SSH, VPN, email, code signing, API tokens, backups.
+6. **Ask your vendors** for their post-quantum roadmaps.
+
+**You do not need to do these yet:**
+
+- Replace RSA certificates with post-quantum certificates. Browsers are not planning to trust standard post-quantum X.509 chains from public CAs; the path is Merkle Tree Certificates.
+- Buy quantum key distribution hardware.
+- Re-encrypt everything with different symmetric ciphers. AES-256 is already fine.
+- Rotate every key in a hurry because of an unverified rumour.
+
+If NIST's promised revised timeline or a technical disclosure changes the picture, update this list.
+
+## A Realistic Timeline
+
+Separate **official dates**, **announced vendor dates**, and **forecasts**.
+
+| Date | Event | Type |
+| --- | --- | --- |
+| 1994 | Shor's algorithm published | Research |
+| 2016 | NIST starts its PQC standardization process | Official |
+| 2019 / 2021 | Gidney and Ekerå estimate 20 million qubits for RSA-2048 | Peer-reviewed estimate |
+| August 2024 | FIPS 203, 204, 205 published | Official standard |
+| 2025 | OpenSSL 3.5 adds ML-KEM, ML-DSA, SLH-DSA; Gidney estimate under 1 million qubits; Apple 26 ships hybrid TLS | Production and preprint |
+| March 2026 | Google-affiliated elliptic-curve resource estimate | Research |
+| June 2026 | EO 14412 and OMB M-26-15 | Official policy |
+| August 2026 | RFC 10024 hybrid TLS groups | IETF standard |
+| 27 October 2026 | NIST IR 8547 final | Official |
+| 30 November 2026 | Anthropic lattice papers; CIRG assessment | Company statement and early review |
+| 1-3 December 2026 | NSA advisory, joint agency statement, NIST statement, industry statement, Chrome announcement | Official and company statements |
+| Soon (no date given) | NIST revised, more aggressive deprecation timeline | Pending official statement |
+| Early 2027 | Merkle Tree Certificates expected from CAs | Vendor roadmap |
+| 15 March 2027 | Chrome intends to distrust P-256 CA keys | Announced vendor deadline |
+| After 2030 | Quantum-vulnerable algorithms deprecated in NIST guidance | Official, may be revised |
+| After 2035 | Quantum-vulnerable algorithms disallowed in NIST guidance | Official, may be revised |
+| Unknown | A machine that can run Shor's algorithm at RSA-2048 scale | **Forecast only; no authoritative date exists** |
+
+**No authoritative standard says RSA will stop working on a particular date.** The 2030 and 2035 dates describe when NIST stops *approving* algorithms for federal use, which is a risk-management choice, not a prediction of when anything breaks.
+
+## The Future of Internet Security
+
+Expect four shifts over the next several years.
+
+1. **Authentication catches up.** Key exchange is migrating first; certificates follow through Merkle Tree Certificates and post-quantum root stores.
+2. **Algorithm diversity.** CIRG asked NIST to standardize schemes with diverse designs, even at an efficiency cost. Hash-based and code-based alternatives gain importance.
+3. **Agility becomes a requirement,** not a nice-to-have. This week showed how quickly the advice can change.
+4. **AI sits on both sides.** Anthropic says its model found a quantum attack and wrote the formal proofs; defenders will use the same tools for verification and auditing. CIRG expects the new attack to be improved. Stay watchful, not alarmed.
+
+Open questions to track: whether technical details of the elliptic-curve concern are ever published, what NIST's revised timeline says, and whether improved lattice attacks close the gap to real parameters.
+
+## Frequently Asked Questions
+
+### Is RSA-2048 broken?
+
+No public evidence says so. The recent announcements concern post-quantum lattice schemes and elliptic curves, and officials say there is no immediate, widespread threat. RSA-2048 is still expected to fall to a large future quantum computer, which is why NIST plans to deprecate it after 2030.
+
+### Can quantum computers break HTTPS?
+
+A large, error-corrected quantum computer could break the public-key parts of HTTPS (key exchange and signatures). Such a machine does not exist today. The symmetric encryption that protects the data itself, like AES-256, is not seriously threatened.
+
+### What is "harvest now, decrypt later"?
+
+Attackers record encrypted traffic today and try to decrypt it years later. It is why key exchange is being upgraded first.
+
+### Do I need to replace my SSL certificate?
+
+Not because of quantum computing. But check whether your certificate chain uses a P-256 CA key, because Chrome intends to distrust those from 15 March 2027.
+
+### What is ML-KEM?
+
+ML-KEM (FIPS 203) is NIST's standard post-quantum key-encapsulation mechanism, based on lattice problems. In TLS it is combined with X25519 as the hybrid group X25519MLKEM768.
+
+### Is post-quantum cryptography the same as quantum encryption?
+
+No. Post-quantum cryptography is ordinary software that runs on ordinary computers. Quantum key distribution is separate hardware-based technology.
+
+### Would proving the Riemann Hypothesis break RSA?
+
+No. RH concerns how primes are distributed, while RSA's security depends on the difficulty of factoring a specific number. A proof would not give a factoring method.
+
+### Is Bitcoin about to be hacked by a quantum computer?
+
+No evidence says so. Bitcoin uses signatures, not encryption, on a different curve from the ones discussed for HTTPS, and no machine capable of attacking it exists. Upgrading Bitcoin is a governance challenge more than a technical one.
+
+### Are post-quantum algorithms proven secure?
+
+No cryptographic algorithm is proven secure; they are trusted after years of scrutiny. Post-quantum schemes are younger, which is why hybrid mode and agility are recommended.
+
+### What should an ordinary internet user do?
+
+Keep your browser and operating system updated. That is how hybrid post-quantum key exchange reaches you automatically.
+
+## Conclusion: The Internet Is Not Broken, but Its Foundations Are Evolving
+
+Here is where the evidence leaves us on 5 December 2026:
+
+- **RSA-2048 has not been publicly broken.** The week's rumours attached the word "RSA" to news that was about lattices and, perhaps, elliptic curves.
+- **Governments and major vendors really are accelerating.** The NSA, NIST, CISA, and eight large companies all pushed in the same direction, and Chrome put a date on a concrete change.
+- **The reasons are slow migration and long-lived secrets,** not a demonstrated attack. Some of what drove the urgency is not public, and I would rather say that than invent a story.
+- **The mathematics is not mysterious.** Primes, modular arithmetic and a hard factoring problem built RSA; Shor's algorithm exploits structure that a quantum computer can see. The Riemann Hypothesis lives in a different part of number theory and does not unlock RSA.
+- **Ordinary people and small site owners need little action:** update software, check your certificate chain, and ask vendors the right questions.
+
+The healthy response to a week like this is neither shrugging nor panicking. It is building systems that can change their cryptography without drama.
+
+## Limits of This Research
+
+- This is a synthesis of published sources, not original cryptanalysis, and I have not independently verified Anthropic's papers or any claimed attack.
+- The story was moving daily. Technical details about the elliptic-curve concern were not public when I wrote this.
+- Several current-event details come from secondary or aggregator sources, marked as such. Where figures conflict (for example Bitcoin prices), I gave a range and a source.
+- Algorithm sizes and NIST's selection of HQC as a backup KEM come from standard references and my own background knowledge; verify them against the FIPS documents and NIST's announcements.
+- I found no public information on the post-quantum readiness of specific Nepali institutions.
+- Commands were checked against documentation, not executed in a fresh environment. OpenSSL and Node.js options change between versions, so confirm with `--help`.
+
+If you spot an error or have better data, I would like to hear about it.
+
+## References and Further Reading
+
+**Official sources**
+ 
+- NIST. *Post-Quantum Cryptography project.* [nist.gov/pqc](https://www.nist.gov/pqc)
+- NSA. *NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems.* December 2026. [nsa.gov](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+- NSA. *Cybersecurity Advisory: Immediate Actions, Push Toward PQC.* 1 December 2026. [media.defense.gov](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF)
+- CISA. *Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities.* December 2026. [cisa.gov](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)
+- Federal Register. *Securing the Nation Against Advanced Cryptographic Attacks* (EO 14412). 25 June 2026. [federalregister.gov](https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks)
+- IETF. *RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3* (Kwiatkowski, Kampanakis, Westerbaan, Stebila). August 2026. [rfc-editor.org](https://www.rfc-editor.org/rfc/rfc10024)
+
+**Company and consortium statements**
+
+- Chrome Security Team, Google. *Keeping HTTPS Connections Safe in Chrome.* 3 December 2026. [blog.google](https://blog.google/security/keeping-https-connections-safe-in-chrome/)
+- Google. *Cultivating a robust and efficient quantum-safe HTTPS.* 2026. [blog.google](https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/)
+- Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle. *Joint statement on post-quantum cryptography.* December 2026. [openai.com](https://openai.com/index/joint-statement-post-quantum-cryptography/)
+- Cloudflare. *Post-quantum cryptography support* (documentation) and *Cloudflare Radar: Post-Quantum Encryption.* [docs](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/), [Radar](https://radar.cloudflare.com/post-quantum)
+- Apple. *Prepare your network for quantum-secure encryption in TLS.* 2025. [support.apple.com](https://support.apple.com/en-my/122756)
+
+**Research**
+
+- Gidney, C. *How to factor 2048 bit RSA integers with less than a million noisy qubits.* May 2025. [arXiv:2505.15917](https://arxiv.org/abs/2505.15917)
+- Gidney, C. and Ekerå, M. *How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits.* Quantum 5, 433 (2021). [arXiv:1905.09749](https://arxiv.org/abs/1905.09749)
+- *Securing elliptic curve cryptocurrencies against quantum vulnerabilities: Resource estimates and mitigations.* 2026. [arXiv:2603.28846](https://arxiv.org/abs/2603.28846)
+- *The Pinnacle Architecture: Reducing the cost of breaking RSA-2048 to 100,000 physical qubits using quantum LDPC codes.* 2026. [arXiv:2602.11457](https://arxiv.org/abs/2602.11457)
+- Bluvstein et al. *Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits.* 2026. [arXiv:2603.28627](https://arxiv.org/abs/2603.28627)
+
+**Reporting and analysis**
+
+- Lichtenberg, N. *Elon Musk helped spread a rumor that an AI lab had cracked online banking's encryption.* Fortune, 1 December 2026. [fortune.com](https://fortune.com/2026/12/01/elon-musk-rsa-encryption-rumor-anthropic-claude-post-quantum-lattice-cryptography/)
+- Khandelwal, S. *Claude AI Finds Quantum Attack on ML-KEM and ML-DSA Math, but It Is Far From Practical.* The Hacker News, 1 December 2026. [thehackernews.com](https://thehackernews.com/2026/12/anthropics-ai-discovers-new-attack-on.html)
+- Hive Security. *Anthropic's Lattice Papers: A Smaller Margin Under ML-KEM and ML-DSA.* 1 December 2026. [hivesecurity.gitlab.io](https://hivesecurity.gitlab.io/blog/anthropic-lattice-papers-ml-kem-margin-2026/)
+- Schneier, B. *NSA Urging Rapid Transition to Post-Quantum Cryptography.* 3 December 2026. [schneier.com](https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html)
+- Cloud Security Alliance. *NIST IR 8547 Final: Post-Quantum Deadlines Become Vendor Requirements.* 30 October 2026. [labs.cloudsecurityalliance.org](https://labs.cloudsecurityalliance.org/research/csa-research-note-nist-ir8547-pqc-transition-20261030-csa-st/)
