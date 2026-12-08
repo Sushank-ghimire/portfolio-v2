@@ -74,11 +74,11 @@ export function DesktopDock() {
                   type="button"
                   onClick={() => {
                     if (isVisible) {
-                      minimizeWindow(id);
                       playSound("minimize");
+                      minimizeWindow(id);
                     } else {
-                      openWindow(id);
                       playSound("click");
+                      openWindow(id);
                     }
                   }}
                   aria-label={`${action} ${config.title}`}

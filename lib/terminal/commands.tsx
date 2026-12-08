@@ -8,6 +8,7 @@ import {
   Tag,
 } from "@/components/desktop/windows/terminal/components/terminal-primitives";
 import { APP_IDS, EMAIL, findProject, GITHUB, pad } from "./utils";
+import { useDesktopStore } from "@/store/desktop-store";
 
 export const COMMANDS: Record<string, TerminalCommand> = {
   help: {
@@ -211,6 +212,86 @@ export const COMMANDS: Record<string, TerminalCommand> = {
         </div>
       ),
     }),
+  },
+
+  blog: {
+    description: "Get the published blog.",
+    usage: "blog [number | name]",
+
+    run: ({ args, run }) => {
+      const blogs = useDesktopStore.getState().blogs;
+
+      if (args.length) {
+        const query = args.join(" ").toLowerCase();
+
+        const blog = blogs.find(
+          (post, index) =>
+            String(index + 1) === query ||
+            post.title.toLowerCase().includes(query) ||
+            post.slug.toLowerCase() === query,
+        );
+
+        if (!blog) {
+          return {
+            error: true,
+            output: <p>No blog found matching "{query}".</p>,
+          };
+        }
+
+        return {
+          output: (
+            <div className="space-y-2">
+              <p className="font-semibold text-foreground">{blog.title}</p>
+
+              <p className="text-muted">{blog.description}</p>
+
+              <p className="text-muted">
+                {blog.date} · {blog.readingTime} ·{" "}
+                <ExtLink href={`/blog/${blog.slug}`}>read full blog</ExtLink>
+              </p>
+
+              <div className="flex flex-wrap gap-1.5">
+                {blog.tags.map((tag) => (
+                  <Tag key={tag}>{tag}</Tag>
+                ))}
+              </div>
+            </div>
+          ),
+        };
+      }
+
+      return {
+        output: (
+          <div className="space-y-3">
+            <ul className="space-y-3">
+              {blogs.map((blog, index) => (
+                <li key={blog.slug} className="flex gap-3">
+                  <span className="shrink-0 text-muted-foreground">
+                    {pad(index + 1)}
+                  </span>
+
+                  <div className="min-w-0 space-y-1">
+                    <p>
+                      <Cmd
+                        run={run}
+                        command={`blog ${index + 1}`}
+                        label={blog.title}
+                      />
+                    </p>
+
+                    <p className="text-[11px] text-muted-foreground">
+                      {blog.tags.join(" · ")}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <Dim>Type “blog &lt;number&gt;” for details, or click a title.</Dim>
+          </div>
+        ),
+      };
+    },
   },
 
   open: {

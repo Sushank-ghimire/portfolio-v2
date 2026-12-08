@@ -1,11 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { DeveloperPortfolio } from "@/components/desktop/developer-portfolio";
 import { useDesktopStore } from "@/store/desktop-store";
+import { BlogPost } from "@/lib/blog/types";
 
-export function PortfolioMode({ standard }: { standard: ReactNode }) {
+interface PortfolioModeProps {
+  standard: ReactNode;
+  initialBlogs: BlogPost[];
+}
+
+export function PortfolioMode({ standard, initialBlogs }: PortfolioModeProps) {
   const isDeveloperMode = useDesktopStore((state) => state.isDeveloperMode);
+
+  const setBlogs = useDesktopStore((state) => state.setBlogs);
+
+  useEffect(() => {
+    setBlogs(initialBlogs);
+  }, [initialBlogs, setBlogs]);
 
   if (isDeveloperMode) {
     return (

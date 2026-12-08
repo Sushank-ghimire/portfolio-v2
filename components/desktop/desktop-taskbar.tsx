@@ -54,20 +54,20 @@ export function DesktopTaskbar() {
     const win = windows[id];
 
     if (win.isMinimized) {
-      restoreWindow(id);
       playSound("restore");
+      restoreWindow(id);
     } else if (activeWindow === id) {
-      minimizeWindow(id);
       playSound("minimize");
+      minimizeWindow(id);
     } else {
-      focusWindow(id);
       playSound("notification");
+      focusWindow(id);
     }
   };
 
   const showDesktop = () => {
-    visibleApps.forEach((id) => minimizeWindow(id));
     playSound("minimize");
+    visibleApps.forEach((id) => minimizeWindow(id));
   };
 
   const openCount = Object.values(windows).filter((w) => w.isOpen).length;

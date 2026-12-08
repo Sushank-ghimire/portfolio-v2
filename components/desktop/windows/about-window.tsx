@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useDesktopStore } from "@/store/desktop-store";
 import { WindowContent } from "../window-content";
+import Link from "next/link";
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -96,6 +97,18 @@ export function AboutWindow() {
             </span>
             <ArrowUpRight className="h-4 w-4 text-accent transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </button>
+          <Link
+            type="button"
+            href={"/blog"}
+            className="group flex items-center justify-between gap-3 rounded-xl border border-accent/20 bg-background px-4 py-3 text-left outline-none transition-all duration-200 hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-accent/60 active:scale-[0.99]"
+          >
+            <span className="flex items-center gap-3">
+              <span className="text-sm font-medium text-foreground">
+                Read my blogs
+              </span>
+            </span>
+            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
 
           <button
             type="button"

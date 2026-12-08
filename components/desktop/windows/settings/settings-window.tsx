@@ -79,8 +79,8 @@ export function SettingsWindow() {
               type="button"
               disabled={openIds.length === 0}
               onClick={() => {
-                openIds.forEach((id) => closeWindow(id));
                 playSound("close");
+                openIds.forEach((id) => closeWindow(id));
               }}
               className="rounded-lg px-2.5 py-1 text-xs text-muted outline-none transition hover:bg-surface-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-accent/60 disabled:pointer-events-none disabled:opacity-30"
             >
@@ -128,8 +128,8 @@ export function SettingsWindow() {
                     <button
                       type="button"
                       onClick={() => {
-                        openWindow(id);
                         playSound("open");
+                        openWindow(id);
                       }}
                       aria-label={`${win.isOpen ? "Focus" : "Open"} ${config.title}`}
                       title={win.isOpen ? "Focus" : "Open"}
@@ -142,8 +142,8 @@ export function SettingsWindow() {
                       <button
                         type="button"
                         onClick={() => {
-                          closeWindow(id);
                           playSound("close");
+                          closeWindow(id);
                         }}
                         aria-label={`Close ${config.title}`}
                         title="Close"
@@ -208,8 +208,8 @@ export function SettingsWindow() {
               type="button"
               onClick={() => {
                 if (confirmExit) {
-                  exitDeveloperMode();
                   playSound("close");
+                  exitDeveloperMode();
                 } else {
                   setConfirmExit(true);
                 }

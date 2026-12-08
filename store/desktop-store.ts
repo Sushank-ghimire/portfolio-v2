@@ -7,6 +7,7 @@ import type {
   WindowPosition,
   WindowSize,
 } from "@/components/desktop/config/desktop-types";
+import { BlogPost } from "@/lib/blog/types";
 
 /* Position and size together, used by resizing */
 export type WindowFrame = WindowPosition & WindowSize;
@@ -30,6 +31,10 @@ interface DesktopState {
 
   updatePosition: (id: WindowId, position: WindowPosition) => void;
   updateSize: (id: WindowId, size: WindowSize) => void;
+
+  // Blogs
+  blogs: BlogPost[];
+  setBlogs: (blogs: BlogPost[]) => void;
 }
 
 function createInitialWindows(): Record<WindowId, DesktopWindowState> {
@@ -56,6 +61,8 @@ export const useDesktopStore = create<DesktopState>((set, get) => ({
   windows: createInitialWindows(),
   activeWindow: null,
   topZIndex: 10,
+  blogs: [],
+  setBlogs: (blogs) => set({ blogs }),
 
   enterDeveloperMode: () => {
     set({

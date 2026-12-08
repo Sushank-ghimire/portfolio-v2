@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v3.1";
+const CACHE_VERSION = "v4";
 const STATIC_CACHE = `sushank-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `sushank-runtime-${CACHE_VERSION}`;
 const OFFLINE_URL = "/";

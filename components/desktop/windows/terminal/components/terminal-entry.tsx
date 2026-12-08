@@ -21,9 +21,11 @@ export function TerminalEntryView({
           try:
         </p>
         <p className="flex flex-wrap gap-x-1">
-          {["projects", "experience", "skills", "contact"].map((command) => (
-            <Cmd key={command} run={run} command={command} />
-          ))}
+          {["projects", "experience", "skills", "contact", "blog"].map(
+            (command) => (
+              <Cmd key={command} run={run} command={command} />
+            ),
+          )}
         </p>
       </div>
     );
