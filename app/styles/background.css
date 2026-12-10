@@ -79,13 +79,13 @@
 .scan-beam-v {
   height: 8rem;
   background: linear-gradient(to bottom, transparent, rgba(94, 234, 212, 0.07));
-  animation: scan-down 9s linear infinite;
+  animation: scan-down 10s linear infinite;
 }
 
 .scan-beam-h {
   width: 8rem;
   background: linear-gradient(to right, transparent, rgba(94, 234, 212, 0.06));
-  animation: scan-right 14s linear 3s infinite; /* offset so the two never sync */
+  animation: scan-right 10s linear infinite;
 }
 
 /* Bright leading edge of each beam */
