@@ -42,6 +42,12 @@
   /* Blog layout */
   --blog-content-width: 760px;
   --blog-sidebar-width: 240px;
+
+  /* Scrollbar */
+  --scrollbar-width: 4px;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.25);
+  --scrollbar-thumb-hover: var(--accent);
 }
 
 @theme inline {
@@ -93,4 +99,40 @@
   --terminal-inset: #0b1322;
   --terminal-warn: #fbbf24;
   --terminal-error: #f87171;
+}
+
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-custom {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.scrollbar-custom::-webkit-scrollbar {
+  display: block;
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+.scrollbar-custom::-webkit-scrollbar-corner {
+  background: transparent;
 }

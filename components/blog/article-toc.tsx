@@ -58,7 +58,7 @@ export function ArticleToc({ items }: ArticleTocProps) {
         </p>
 
         <nav aria-label="Table of contents">
-          <ul className="border-l border-blog-divider">
+          <ul className="border-l border-blog-divider scrollbar-custom">
             {items.map((item) => {
               const isActive = item.id === activeId;
 
