@@ -6,7 +6,7 @@ import { ArticleLayout } from "@/components/blog/article-layout";
 import { mdxComponents } from "@/components/blog/mdx-components";
 import { mdxOptions } from "@/lib/blog/mdx";
 import { getAllPosts, getAllPostSlugs, getPostBySlug } from "@/lib/blog/posts";
-import { formatBlogDate, getPostUrl } from "@/lib/blog/utils";
+import { getPostUrl } from "@/lib/blog/utils";
 import { getTableOfContents } from "@/components/blog/toc";
 import { SITE_URL } from "@/lib/site";
 
@@ -37,8 +37,12 @@ export async function generateMetadata({
   }
 
   const canonical = `${SITE_URL}${getPostUrl(post.slug)}`;
-  const publishedTime = formatBlogDate(post.date);
-  const modifiedTime = formatBlogDate(post.updatedAt ?? post.date);
+
+  const publishedTime = new Date(`${post.date}T00:00:00.000Z`).toISOString();
+
+  const modifiedTime = new Date(
+    `${post.updatedAt ?? post.date}T00:00:00.000Z`,
+  ).toISOString();
 
   const coverImage = post.cover
     ? new URL(post.cover, SITE_URL).toString()
@@ -101,12 +105,17 @@ export default async function BlogArticlePage({ params }: PageProps) {
     ...(post.cover
       ? { image: [new URL(post.cover, SITE_URL).toString()] }
       : {}),
-    datePublished: formatBlogDate(post.date),
-    dateModified: formatBlogDate(post.updatedAt ?? post.date),
+
+    datePublished: new Date(`${post.date}T00:00:00.000Z`).toISOString(),
+
+    dateModified: new Date(
+      `${post.updatedAt ?? post.date}T00:00:00.000Z`,
+    ).toISOString(),
     author: {
       "@type": "Person",
       "@id": `${SITE_URL}/#person`,
       name: "Sushank Ghimire",
+      url: SITE_URL,
     },
     publisher: {
       "@id": `${SITE_URL}/#person`,

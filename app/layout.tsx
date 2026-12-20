@@ -50,10 +50,6 @@ export const metadata: Metadata = {
   generator: "Next.js",
   category: "technology",
 
-  alternates: {
-    canonical: "/",
-  },
-
   icons: {
     icon: [
       { url: "/icons/72x72.png", sizes: "72x72", type: "image/png" },
