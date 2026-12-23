@@ -13,7 +13,7 @@ export function TerminalEntryView({
     return (
       <div className="space-y-2">
         <p className="text-foreground">
-          Sushank Portfolio Shell [Version 1.0.0]
+          Sushank Portfolio Shell [Version 2.0.0]
         </p>
         <Dim>(c) 2026 Sushank Ghimire. All rights reserved.</Dim>
         <p className="pt-1">

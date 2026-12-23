@@ -4,7 +4,7 @@ import { projects } from "@/constants/portfolio";
 import { TerminalCommand } from "./types";
 
 export const APP_IDS = Object.keys(WINDOW_CONFIG) as WindowId[];
-export const PROMPT = "sushank@portfolio:~$";
+export const PROMPT = "sushank@ghimire:~$";
 export const EMAIL = "contact@ghimiresushank.com.np";
 export const GITHUB = "https://github.com/Sushank-ghimire";
 export const pad = (value: number) => String(value).padStart(2, "0");
