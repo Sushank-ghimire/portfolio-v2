@@ -47,6 +47,20 @@ export const projects: Project[] = [
     technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
   },
   {
+    title: "Nexera Nepal",
+    description:
+      "A digital marketing agency website showcasing services, creative solutions, and digital growth strategies to help businesses strengthen their online presence and connect with their audience.",
+    image: "/projects/nexeranepal.webp",
+    href: "https://nexeranepal.tech",
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "Motion",
+    ],
+  },
+  {
     title: "IT Companies Nepal",
     description:
       "A directory of IT companies in Nepal where you can explore company details, services, locations, contact information, and other useful information in one place.",
