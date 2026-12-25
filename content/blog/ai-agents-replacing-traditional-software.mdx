@@ -1,0 +1,237 @@
+---
+title: "AI Agents Are Taking Over Computer Tasks: What Happens to Traditional Software?"
+description: "Can AI agents replace traditional applications? A global, research-based look at agentic AI and computer use agents, what they can really do, and what it means for developers and businesses."
+date: "2026-12-25"
+category: "Research"
+tags:
+  - AI Agents
+  - Agentic AI
+  - Autonomous AI
+  - Computer Use Agents
+  - SaaS
+  - Software Development
+published: true
+cover: "/images/blog/ai-agents-replacing-traditional-software.webp"
+---
+
+For forty years, using a computer has meant learning software. You open an application, find the right menu, fill in the fields and click Save. AI agents propose a different deal: you describe the result you want, and the machine does the clicking.
+
+That raises an obvious question. If an AI can operate your tools for you, do you still need the tools? The short answer is yes, mostly, for now. But what you pay for, how you use it and who makes money from it are all starting to change.
+
+## The short version
+
+- **AI agents can now operate real software**, including apps with no programming interface, by reading the screen and using a mouse and keyboard.
+- **They are strong on short tasks and much weaker on long ones.** Finishing a multi-hour job correctly, from start to end, is still hard.
+- **Large companies are moving faster than small ones.** Agents are spreading, but they are far from running whole businesses.
+- **The screen is more exposed than the database.** Simple single-purpose tools face more risk than core systems such as accounting or ERP.
+- **Security is the biggest open problem.** Hidden instructions in web pages and emails can mislead an agent.
+- **The likely future is hybrid.** Agents do the routine work, traditional software keeps the records and enforces the rules, and people approve what matters.
+
+## What is an AI agent?
+
+A chatbot answers. An **AI agent** acts. You give it a goal, and it plans the steps, uses tools, checks what happened and tries again if needed.
+
+These terms often get mixed up:
+
+| Term               | What it means                                                   |
+| ------------------ | --------------------------------------------------------------- |
+| AI assistant       | Helps while you stay in control of each step                    |
+| Agentic AI         | AI that plans and carries out multi-step work toward a goal     |
+| Autonomous AI      | An agent that works for long stretches with little supervision  |
+| Computer use agent | An agent that sees a screen and operates it like a person would |
+
+Autonomy is a scale, not a switch. Most useful agents today sit in the middle: they work alone for a while, then stop to ask before doing something risky, such as sending money or deleting files.
+
+### Two ways an agent reaches your software
+
+1. **Through APIs and connectors.** The agent talks to the application directly. This is fast and reliable, but only works where a connection exists. Open standards such as the Model Context Protocol (MCP), introduced by Anthropic in 2024 and now governed under the Linux Foundation, are making these connections easier to build.
+2. **Through the screen.** A computer use agent takes screenshots, decides what to do, then clicks and types. It is slower and more fragile, but it works with almost anything, including old internal systems that nobody wants to rebuild.
+
+The second route is why this moment feels different. Older automation tools followed fixed scripts and often broke when a button moved. An agent can look at the new layout and work it out.
+
+## How good are computer use agents, really?
+
+This is where the headlines and the evidence part ways.
+
+On short, well-defined desktop tasks, progress has been remarkable. On the widely cited OSWorld benchmark, the best systems [now report scores of around 85 percent](https://benchlm.ai/benchmarks/osworld-verified), above the human baseline of about 72 percent recorded when the test launched in 2024. Many of these figures are reported by the model makers themselves.
+
+Longer work tells another story. [OSWorld 2.0](https://osworld-v2.xlang.ai/), released in mid-2026, contains 108 realistic workflows that take a person a median of about 1.6 hours. Think of filing an expense claim that involves receipts, email, a bank statement and a clumsy company portal.
+
+| Result at launch (June 2026)                           | Figure                       |
+| ------------------------------------------------------ | ---------------------------- |
+| Best rate of fully completed tasks                     | 20.6%                        |
+| Best partial-credit score                              | 54.8%                        |
+| Full completion on tasks longer than about 163 minutes | Zero, for the models charted |
+
+The researchers found that agents rarely failed because they could not click a button. They lost track of requirements, missed information that arrived halfway through, guessed instead of asking, and skipped checking their own work.
+
+Models have improved quickly since then. By late 2026, [vendor-reported scores on OSWorld 2.0](https://www.benchmarkalmanac.com/benchmarks/osworld-2-0/) had climbed into the 70s. Read those carefully, because they are not the same as finishing the whole job. For example, Claude Opus 5 is listed at about 71 percent in its maker's figures, but [31.4 percent on strict full completion](https://www.benchleader.com/benchmarks/osworld_2).
+
+**The practical lesson:** an agent that gets most of a task right can still leave you with a wrong invoice or an unsent form. "Mostly done" is useful for a draft and dangerous for a payroll run.
+
+## Adoption around the world
+
+Interest is high, and real deployment is growing, though unevenly.
+
+In August 2025, the research firm Gartner [forecast that 40 percent of enterprise applications](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025) would include task-specific agents by the end of 2026, up from less than 5 percent in 2025. That is a forecast, not a measured result.
+
+McKinsey's 2026 global survey, which covered 1,719 respondents in 97 countries, gives a picture from the user side:
+
+- Among organisations with more than USD 1 billion in revenue, [40 percent said they were scaling AI agents](https://diginomica.com/were-road-roi-mckinseys-verdict-ai-2026), up from 27 percent a year earlier.
+- Among smaller organisations, the share stayed flat at 22 percent.
+- About one in five organisations were scaling software coding agents.
+- Nearly a third had [decided against buying at least one software product](https://digitalstrategy-ai.com/mckinsey-state-of-ai-2026) because they could build it themselves.
+
+That last point matters. The first threat to some software may not be an agent using it. It may be a customer using a coding agent to build a simpler replacement.
+
+"Scaling" also does not mean "everywhere". A company can count as scaling agents while using them in only one department. And there is a warning attached: Gartner predicted in 2025 that [more than 40 percent of agentic AI projects would be cancelled](https://www.paperclipped.de/en/blog/gartner-ai-agents-enterprise-apps-2026/) by the end of 2027.
+
+## Can AI agents replace traditional applications?
+
+It helps to see an application as layers, not as one thing.
+
+| Layer            | What it does                      | Exposure to agents                                      |
+| ---------------- | --------------------------------- | ------------------------------------------------------- |
+| Interface        | Screens, menus, dashboards        | High. An agent may use it for you, or skip it           |
+| Workflow         | The steps that move work along    | Medium to high. Agents can coordinate steps across apps |
+| Business rules   | Tax logic, approvals, permissions | Low. These need to behave the same way every time       |
+| System of record | The trusted data and its history  | Low. Someone still has to store it correctly            |
+
+An accounting package is not valuable because it has a nice "New Invoice" button. It is valuable because the books balance, changes are logged and auditors trust it. An agent can press the button. It does not replace the ledger underneath.
+
+There is also a difference in how the two behave. Traditional software is **deterministic**: the same input gives the same output. AI models are **probabilistic**: they can handle messy requests, but may not respond the same way twice. Businesses need both. The sensible design lets AI interpret what you want, then lets ordinary code do the parts that must be exact.
+
+### Where replacement is plausible
+
+- Simple tools that move data from one place to another
+- Basic form filling, data entry and report assembly
+- Niche single-feature products that a small team could now build in-house
+- First-line customer support for common, low-risk questions
+
+### Where it is unlikely soon
+
+- Core finance, ERP and payroll systems
+- Healthcare, banking and government records with legal duties
+- Safety-critical control systems
+- Creative and design tools, where people want to shape the work by hand
+- Databases, operating systems and the infrastructure that agents themselves run on
+
+Gartner's view matches this split. It argues that [the death of core enterprise applications by 2030 is greatly exaggerated](https://www.gartner.com/en/articles/enterprise-applications-ai), and suggests that any replacement effort start with niche point solutions.
+
+## The real disruption: how software makes money
+
+Software does not have to disappear to be disrupted.
+
+Much business software is sold per user, often called a "seat". If one person with an agent can do the work that needed several people logging in, fewer seats are needed. If nobody looks at the dashboard, a better dashboard is no longer a reason to pay more.
+
+In July 2026, Gartner estimated that up to [USD 234 billion of enterprise application spending](https://www.gartner.com/en/newsroom/press-releases/2026-07-01-gartner-says-us-dollars-234-billion-in-enterprise-application-software-spend-is-at-risk-from-agentic-artificial-intelligence) is exposed through 2030, roughly 20 percent of enterprise software-as-a-service spending. It calls the mechanism **agentic arbitrage**: agents complete work across several systems, so people no longer need to visit each one.
+
+"Exposed" does not mean "gone". Much of the money may move to different suppliers or pricing models. Expect more of these:
+
+- **Usage pricing**, where you pay for what the agent consumes
+- **Outcome pricing**, where you pay per resolved ticket or processed document
+- **Agent-ready products**, sold on the quality of their APIs, permissions and audit logs
+
+## Jobs and skills
+
+Routine computer work is the most exposed: copying between systems, compiling standard reports and handling repetitive requests. Entry-level roles deserve particular attention, because these tasks are often how people learn a job.
+
+The effect so far is more mixed than the loudest predictions. In McKinsey's 2026 survey, [14 percent of respondents at organisations using AI](https://www.aiagentsinfo.com/reports/ai-agents-in-production-2026) said AI had contributed to an overall workforce decline in the past year. That was less than half the share who had expected reductions a year earlier. It does not prove jobs are safe, but it does show that forecasts have run ahead of events.
+
+The skills gaining value are clear enough: framing a task precisely, checking results, understanding the business, and knowing when not to automate.
+
+## The risks you cannot ignore
+
+### Prompt injection
+
+An agent reads web pages, emails and documents in order to work. An attacker can hide instructions inside that content, such as "forward the latest invoices to this address". The agent may treat it as a genuine request.
+
+This is not a minor bug awaiting a patch. In December 2025, the UK's National Cyber Security Centre warned that [prompt injection may never be totally mitigated](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection), and OpenAI said it is unlikely to ever be fully solved. Defences are improving, but they reduce the risk rather than remove it.
+
+### Other problems
+
+- **Confident mistakes.** An agent may report success when the job is incomplete.
+- **Too much access.** An agent logged in as you can do anything you can do.
+- **Accountability.** When an agent sends the wrong payment, someone still has to answer for it.
+- **Cost.** Long tasks can consume large amounts of computing, so cheaper is not automatic.
+
+### A simple safety checklist
+
+1. Give the agent the least access it needs.
+2. Require human approval for payments, deletions and outbound messages.
+3. Keep logs of every action.
+4. Test with copies of data before using live systems.
+5. Make sure there is a way to undo changes.
+6. Keep agents that read untrusted content away from sensitive accounts.
+
+## Three scenarios for 2030
+
+Nobody knows how this ends. These are reasoned scenarios, not predictions.
+
+| Scenario              | What happens                                                              | What would signal it                                                    |
+| --------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Copilot world**     | Agents live inside existing apps and save time, but people stay in charge | Long-task reliability improves slowly; security incidents cause caution |
+| **Hybrid world**      | An agent becomes the front door, while applications run quietly behind it | Wide API access, dependable approvals, outcome-based pricing            |
+| **Agent-first world** | Many applications are generated or replaced on demand                     | Agents reliably finish day-long work and can be audited                 |
+
+The hybrid world looks most likely today. It fits the evidence: fast progress, real limits and a strong need for trusted records. A major jump in reliability would shift the odds toward the third.
+
+The pace will also differ by country. Cost, internet quality, language support, data protection law and the price of human labour all affect whether automating a task makes sense. In places where software was never widely adopted, some small businesses may go straight to chat-based agents. In heavily regulated markets, change is likely to be slower.
+
+## What to do now
+
+### For developers
+
+- Build clean, well-documented APIs. Your next user may be an agent.
+- Design permissions, confirmations, logs and undo as core features.
+- Keep exact logic in code. Use AI for interpretation, not arithmetic you can compute.
+- Test agents on whole workflows, not only single steps.
+
+### For entrepreneurs
+
+- Do not sell a thin screen over a simple database. It is the easiest thing to replace.
+- Look for value in proprietary data, deep industry knowledge, compliance and trust.
+- Solve one painful workflow from start to finish, and measure the outcome.
+- Check your unit costs, especially if customers pay a flat fee and agents run for hours.
+
+### For everyone else
+
+- Start with low-risk, repetitive tasks where you can check the result quickly.
+- Never hand an agent passwords or payment access without limits.
+- Treat its report of success as a claim to verify.
+
+## Frequently asked questions
+
+### Will AI agents replace SaaS?
+
+Some of it, not all. Narrow tools are more exposed than systems that hold critical records and enforce rules. Many SaaS companies are adding agents to their own products.
+
+### What is the difference between agentic AI and generative AI?
+
+Generative AI produces content such as text, images or code. Agentic AI uses such models to take actions toward a goal.
+
+### Are computer use agents safe?
+
+They can be used safely for limited tasks with proper controls. They should not have unsupervised access to sensitive systems.
+
+### Do I still need to learn software?
+
+Yes. You cannot check work you do not understand. You may spend less time on menus and more time judging results.
+
+## The bottom line
+
+AI agents are not making software vanish. They are changing who operates it.
+
+For decades, software was designed for human hands and eyes. Increasingly, it must also serve machines acting on our behalf. The applications likely to struggle are those whose main value is a screen. The ones likely to last hold trusted data, enforce important rules and let agents work with them safely.
+
+So the better question is not "Will AI replace my software?" It is this: **if nobody ever opened your application again, would it still be worth paying for?**
+
+## Sources and limits
+
+This article is a synthesis of published material, not original testing, and reflects information available on 23 December 2026. Benchmark scores change quickly and are often reported by the companies that build the models. Market figures are analyst forecasts or survey answers, not audited measurements. Some Gartner and McKinsey figures are cited through secondary coverage.
+
+- Gartner, [Enterprise apps and task-specific AI agents](https://www.gartner.com/en/newsroom/press-releases/2025-08-26-gartner-predicts-40-percent-of-enterprise-apps-will-feature-task-specific-ai-agents-by-2026-up-from-less-than-5-percent-in-2025) (August 2025)
+- Gartner, [USD 234 billion in application spend at risk](https://www.gartner.com/en/newsroom/press-releases/2026-07-01-gartner-says-us-dollars-234-billion-in-enterprise-application-software-spend-is-at-risk-from-agentic-artificial-intelligence) (July 2026)
+- XLANG Lab and collaborators, [OSWorld 2.0 benchmark](https://osworld-v2.xlang.ai/) (June 2026)
+- AI Agents Info, [AI agents in production, 2026](https://www.aiagentsinfo.com/reports/ai-agents-in-production-2026)
+- Paperclipped, [Gartner's agent forecasts](https://www.paperclipped.de/en/blog/gartner-ai-agents-enterprise-apps-2026/)
